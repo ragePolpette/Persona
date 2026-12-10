@@ -1,0 +1,46 @@
+name: Publish Persona web demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_origin:
+        description: HTTPS origin of the synthetic demo API
+        required: true
+        type: string
+      windows_url:
+        description: Optional public HTTPS link for the Windows download
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: persona-github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/configure-pages@v5
+      - name: Build the demo site
+        env:
+          DEMO_API_ORIGIN: ${{ inputs.api_origin }}
+          PERSONA_WINDOWS_URL: ${{ inputs.windows_url }}
+        run: python -m demo.build --api-origin "$DEMO_API_ORIGIN" --windows-url "$PERSONA_WINDOWS_URL"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/web-demo
+      - uses: actions/deploy-pages@v4
+        id: deployment

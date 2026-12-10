@@ -1,0 +1,12 @@
+.demo-section { margin-top: 21px; }
+#mask-summary, #restore-summary { color: var(--muted); margin-top: 6px; }
+.demo-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.demo-table { margin-top: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+.demo-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.demo-table th, .demo-table td { padding: .6rem .75rem; text-align: left; white-space: nowrap; }
+.demo-table th { background: var(--light); }
+.demo-table td { border-top: 1px solid var(--line); }
+#retry { margin-top: 10px; }
+@media (max-width: 720px) {
+  .result-actions .primary { width: 100%; }
+}
