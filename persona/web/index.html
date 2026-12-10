@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Persona</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6H7v20h5m8-20h5v20h-5"/><path d="M16 13v6"/></svg>Persona</div>
+      <button id="close" class="quiet" type="button">Chiudi Persona</button>
+    </div>
+  </header>
+  <main>
+    <div id="demo" class="demo" hidden>
+      <div><strong>Mockup interattivo</strong><small>Usa i dati di esempio per provare il flusso.</small></div>
+      <label class="sr-only" for="scenario">Scenario di esempio</label>
+      <select id="scenario">
+        <option value="mask">Prova il mascheramento</option>
+        <option value="restore">Prova il ripristino</option>
+        <option value="blocked">Prova un risultato bloccato</option>
+        <option value="format">Prova un formato non supportato</option>
+      </select>
+    </div>
+    <nav class="tabs" aria-label="Operazione">
+      <button type="button" class="tab" data-mode="mask" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c5-3 8-6 8-11V5l-8-3-8 3v6c0 5 3 8 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Maschera</span>
+      </button>
+      <button type="button" class="tab" data-mode="restore" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6"/><path d="M12 7v5l3 2"/></svg>
+        <span>Ripristina</span>
+      </button>
+    </nav>
+    <div class="layout">
+      <section class="workspace" aria-labelledby="heading">
+        <header class="intro">
+          <h1 id="heading">Maschera un documento</h1>
+          <p id="subtitle">Rivedi i dati rilevati prima di preparare il documento da condividere.</p>
+        </header>
+        <form id="flow" autocomplete="off">
+          <fieldset id="operation">
+            <section id="entry">
+              <div class="field-head"><label id="source-label" for="input-text">Documento da mascherare</label>
+                <div class="switch" aria-label="Tipo di input">
+                  <button type="button" data-input="text" aria-pressed="true">Testo</button>
+                  <button type="button" data-input="file" aria-pressed="false">File</button>
+                </div>
+              </div>
+              <textarea id="input-text" rows="7" placeholder="Incolla qui il testo…" spellcheck="false"></textarea>
+              <div id="drop" class="drop" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17H5a3 3 0 0 1 0-6 7 7 0 0 1 13-2 4 4 0 0 1 1 8h-1M12 21V10m-3 3 3-3 3 3"/></svg>
+                <p id="file-name">Nessun file selezionato</p>
+                <div class="drop-actions">
+                  <button id="choose" type="button" class="secondary">Scegli file</button>
+                  <button id="remove" type="button" class="quiet" hidden>Rimuovi</button>
+                </div>
+                <small class="drag-hint">Puoi anche trascinarlo qui.</small>
+                <input id="input-file" type="file" hidden>
+              </div>
+              <p id="formats" class="formats"></p>
+              <details id="comparison" hidden>
+                <summary>Confronta con il documento inviato all’AI</summary>
+                <div class="comparison-body">
+                  <p>Serve per rilevare i segnaposto mancanti. Usa il risultato mascherato che hai condiviso.</p>
+                  <p id="last-reference" role="status" hidden></p>
+                  <label for="reference-file">Documento mascherato di confronto</label>
+                  <input id="reference-file" type="file">
+                </div>
+              </details>
+              <div id="mobile-project"></div>
+              <div class="actions"><button id="start" type="submit" class="primary">Analizza documento <span aria-hidden="true">→</span></button></div>
+            </section>
+            <section id="review" aria-labelledby="review-heading" hidden>
+              <div class="section-title"><h2 id="review-heading" tabindex="-1">Rivedi i dati rilevati</h2><button id="back" class="quiet" type="button">Modifica input</button></div>
+              <p id="review-description">Deseleziona i valori che vuoi lasciare visibili nel risultato.</p>
+              <ul id="review-warnings" class="notice warning" hidden></ul>
+              <div id="detections" class="detections"></div>
+              <details id="manual-details">
+                <summary>Segnala un valore sfuggito al rilevamento</summary>
+                <div class="comparison-body">
+                  <label for="manual">Valore da cercare nel documento</label>
+                  <div class="inline"><input id="manual" maxlength="250" type="text"><button id="add-value" class="secondary" type="button">Cerca</button></div>
+                  <p id="manual-values" hidden></p>
+                </div>
+              </details>
+              <label id="accept-risk" class="risk" hidden><input id="approve-visible" type="checkbox"> Confermo di voler lasciare visibili i valori deselezionati.</label>
+              <div class="actions"><button id="confirm" type="button" class="primary">Maschera documento <span aria-hidden="true">→</span></button></div>
+            </section>
+            <section id="result" aria-labelledby="result-heading" hidden>
+              <div class="section-title"><h2 id="result-heading" tabindex="-1">Risultato</h2><span id="output-type" class="format-tag"></span></div>
+              <p id="result-summary"></p>
+              <div id="diagnostics" class="diagnostics"></div>
+              <pre id="preview" tabindex="0" hidden></pre>
+              <div class="result-actions">
+                <button id="copy" type="button" class="secondary">Copia testo</button>
+                <button id="download" type="button" class="primary">Scarica risultato</button>
+              </div>
+              <button id="again" class="quiet" type="button">Torna all’input</button>
+            </section>
+          </fieldset>
+        </form>
+        <div id="waiting" class="notice waiting" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="waiting-text"></span></div>
+        <div id="feedback" class="notice" role="alert" hidden></div>
+        <p id="announcement" class="sr-only" role="status"></p>
+      </section>
+      <aside class="aside">
+        <section id="project-card" class="project" aria-labelledby="project-heading">
+          <div class="section-title"><h2 id="project-heading">Progetto</h2><button id="new" type="button" class="quiet">+ Nuovo</button></div>
+          <p>Usa lo stesso progetto per mascherare e ripristinare.</p>
+          <label for="project">Vault del progetto</label>
+          <select id="project"></select>
+          <label for="password">Password del vault</label>
+          <input id="password" type="password" autocomplete="off" placeholder="Inserisci la password">
+        </section>
+        <section class="privacy" aria-labelledby="privacy-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+          <div><h2 id="privacy-title">Elaborazione su questo dispositivo</h2>
+          <p>Gli originali restano dove li hai scelti. I risultati si salvano solo quando li scarichi.</p>
+          <details><summary>Dove si trova il vault</summary><p>Cartella dei vault cifrati</p><code id="vault-path"></code></details></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="new-dialog" aria-labelledby="new-heading">
+    <form id="new-form" autocomplete="off">
+      <div class="section-title"><h2 id="new-heading">Nuovo progetto</h2><button id="cancel" class="quiet" type="button" aria-label="Chiudi">✕</button></div>
+      <p>Conserva la password. Ti servirà per riaprire il vault e ripristinare i dati.</p>
+      <label for="new-name">Nome del progetto</label>
+      <input id="new-name" type="text" maxlength="80" required autofocus>
+      <label for="new-password">Password</label>
+      <input id="new-password" type="password" maxlength="1024" autocomplete="new-password" required>
+      <label for="repeat-password">Conferma password</label>
+      <input id="repeat-password" type="password" maxlength="1024" autocomplete="new-password" required>
+      <p id="create-feedback" class="notice error" role="alert" hidden></p>
+      <div class="actions"><button id="create" class="primary" type="submit">Crea progetto</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

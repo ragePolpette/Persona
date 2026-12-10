@@ -1,0 +1,65 @@
+import base64
+
+import pytest
+
+from persona import workflows
+from persona.local_app import LocalPersona, RequestError
+from persona.vault import Vault
+
+
+def test_local_review_round_trip_uses_existing_vault(tmp_path):
+    password = "test"
+    path = tmp_path / "existing.vault"
+    vault = Vault.create(path, password)
+    vault.placeholder_for("PERSONA", "Lucia Serra")
+    vault.placeholder_for("EMAIL", "altra@example.test")
+    vault.save()
+
+    app = LocalPersona(tmp_path)
+    assert app.projects()["projects"] == ["existing"]
+    access = {"project": "existing", "password": password}
+    source = {"text": "Lucia Serra, rispondi a lucia@example.test. Progetto Girasole."}
+    draft = access | {"input": source, "extra": ["Progetto Girasole"]}
+    review = app.review(draft)
+    exclude = [i for i, group in enumerate(review["groups"]) if group["text"] == "Lucia Serra"]
+    assert len(exclude) == 1
+    with pytest.raises(RequestError, match="Analizzalo di nuovo"):
+        app.mask(draft | {"review": review["review"], "input": {"text": "Un documento diverso"}})
+    masked = app.mask(draft | {"review": review["review"], "exclude": exclude})
+    assert masked["excluded"] == 1
+    assert masked["text"] == "Lucia Serra, rispondi a [EMAIL_2]. [ALTRO_1]."
+
+    app = LocalPersona(tmp_path)
+    result = app.restore(access | {
+        "input": {"name": "risposta.md", "data": base64.b64encode(b"Scrivi a [email_2]. [EMAIL_99] [EMAIL_1]").decode()},
+        "sent": {"text": masked["text"]},
+    })
+    assert result["name"] == "risposta-ripristinata.md"
+    assert result["text"] == "Scrivi a lucia@example.test. [EMAIL_99] [EMAIL_1]"
+    assert result["altered"] == [("[email_2]", "[EMAIL_2]")]
+    assert result["unknown"] == ["[EMAIL_99]"]
+    assert result["unexpected"] == ["[EMAIL_1]"]
+    assert result["missing"] == ["[ALTRO_1]"]
+    assert Vault.open(path, password).glossary == []
+
+
+def test_blocked_mask_leaves_the_vault_unchanged(tmp_path, monkeypatch):
+    app = LocalPersona(tmp_path)
+    access = {"project": "demo", "password": "test"}
+    app.create(access)
+    vault_file = tmp_path / "demo.vault"
+    before = vault_file.read_bytes()
+    draft = access | {"input": {"text": "Persona: mario@example.test"}}
+    review = app.review(draft)
+    real_apply = workflows.apply
+
+    def leave_sensitive_text(analysis, vault):
+        for span in analysis.spans:
+            span.approved = False
+        return real_apply(analysis, vault)
+
+    monkeypatch.setattr(workflows, "apply", leave_sensitive_text)
+    assert app.mask(draft | {"review": review["review"]}) == {
+        "blocked": True, "leaks": ["mario@example.test"], "warnings": [],
+    }
+    assert vault_file.read_bytes() == before

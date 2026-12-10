@@ -1,0 +1,32 @@
+PERSONA · WINDOWS X64
+
+1. Estrai l'intero ZIP in una cartella a tua scelta.
+2. Apri "Avvia Persona.cmd" con doppio clic. Si apre il browser predefinito.
+3. Crea un progetto e conserva la password. Per il ripristino usa lo stesso progetto.
+4. Usa "Chiudi Persona" per fermare l'app locale, poi chiudi la scheda.
+
+Servono Windows x64 e un browser recente. Puoi scollegare la rete.
+Il runtime Python e le dipendenze sono inclusi. Il server ascolta su 127.0.0.1
+e i documenti vengono elaborati sul PC. Il browser gestisce i download.
+
+Per provare il giro senza AI: maschera Esempi/documento.txt in un nuovo progetto,
+poi ripristina Esempi/risposta-ai.md con lo stesso progetto. Il file Markdown
+risultante deve contenere "mario.rossi@example.test". Compare anche un avviso
+per il segnaposto che l'AI ha alterato. Puoi ripetere la prova dopo aver chiuso
+e riaperto Persona. Per verificare anche i mancanti, seleziona il file mascherato
+nella sezione di confronto se la sessione precedente è stata chiusa.
+
+I vault rimangono in %USERPROFILE%\.persona\projects, come per la CLI.
+PERSONA_HOME cambia la cartella di base. Per spostare Persona su un altro PC
+copia anche i vault e conserva le password. Se un vault CLI è stato creato con
+--vault in un altro percorso, puoi copiarlo nella cartella dei progetti con
+estensione .vault. Usa una sola copia come vault di lavoro.
+
+Il menu di Persona elenca TXT, MD, DOCX, XLSX e PDF con testo estraibile.
+TXT, MD, DOCX e XLSX mantengono il formato. Da PDF si ottiene un TXT.
+Controlla il risultato e gli avvisi di Word ed Excel prima di condividerlo.
+Gli originali Office e PDF sono lavorati in una cartella temporanea locale,
+rimossa alla fine dell'operazione. I file scaricati restano nella destinazione
+scelta dal browser. I dati copiati finiscono negli appunti di Windows.
+
+Per usare la CLI dalla stessa cartella, esegui persona.cmd --help.
