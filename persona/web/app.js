@@ -109,9 +109,9 @@ function updateFormats() {
   const isPdf = file && extension(file) === "pdf";
   const isMaskingPdf = isPdf && state.mode === "mask";
   $("pdf-format").hidden = !(state.pdfOutput && isMaskingPdf);
-  $("pdf-setup").hidden = !(isMaskingPdf && !state.pdfOutput && state.pdfSetup);
+  $("pdf-setup").hidden = !(isPdf && !state.pdfOutput && state.pdfSetup);
   $("pdf-setup").textContent = $("pdf-setup").hidden ? "" : state.pdfSetup;
-  const output = !file || isPdf ? (wantsPdfOutput() ? "PDF" : "TXT") : extension(file).toUpperCase();
+  const output = !file || (isMaskingPdf && !wantsPdfOutput()) ? "TXT" : extension(file).toUpperCase();
   const formats = state.formats.map(format => format === "PDF" ? "PDF con testo" : format).join(", ");
   $("formats").textContent = formats
     ? `File supportati · ${formats}. Risultato ${output}.`

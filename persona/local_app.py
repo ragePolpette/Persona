@@ -56,13 +56,15 @@ class LocalInput:
             raise RequestError("Il limite per ogni documento è 20 MB.", status=413)
         return cls(suffix, data)
 
-    def open(self, directory: Path, label: str, *, pdf_output: bool = False) -> Document:
+    def open(
+        self, directory: Path, label: str, *, pdf_output: bool = False, pdf_restore: bool = False,
+    ) -> Document:
         path = (directory / label).with_suffix(self.suffix)
         if self.suffix in (".txt", ".md"):
             text, bom = decode_text(self.data)
             return TextDocument(path, text, output_suffix=self.suffix, bom=bom)
         path.write_bytes(self.data)
-        return open_document(path, pdf_output=pdf_output)
+        return open_document(path, pdf_output=pdf_output, pdf_restore=pdf_restore)
 
 
 def _values(payload: dict, key: str, *, limit: int, width: int) -> list[str]:
@@ -209,7 +211,7 @@ class LocalPersona:
         sent = LocalInput.from_request(payload["sent"]) if payload.get("sent") is not None else None
         with TemporaryDirectory(prefix="persona-") as directory:
             workspace = Path(directory)
-            document = source.open(workspace, "input")
+            document = source.open(workspace, "input", pdf_restore=True)
             edits, report = restore_document(
                 document, Vault.open(path, password), sent=sent.open(workspace, "sent") if sent else None
             )

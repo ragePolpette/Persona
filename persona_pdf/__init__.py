@@ -173,7 +173,9 @@ def _edited_line(line: _Line, edits: Sequence[Replacement]) -> str:
     return "".join(pieces)
 
 
-def _group_replacements(lines: list[_Line], edits: Sequence[Replacement], font: pdf.Font) -> dict[int, list[Replacement]]:
+def _group_replacements(
+    lines: list[_Line], edits: Sequence[Replacement], font: pdf.Font | None = None,
+) -> dict[int, list[Replacement]]:
     ordered = sorted(edits, key=lambda edit: edit.start)
     groups: dict[int, list[Replacement]] = {}
     cursor = 0
@@ -185,7 +187,12 @@ def _group_replacements(lines: list[_Line], edits: Sequence[Replacement], font: 
             line_index += 1
         if line_index == len(lines) or not lines[line_index].start <= edit.start < lines[line_index].end:
             raise PdfExportError("A replacement has no matching text position.")
-        if edit.text and (not edit.text.strip() or any(not 32 <= ord(char) <= 126 or not font.has_glyph(ord(char)) for char in edit.text)):
+        if edit.text and (
+            not edit.text.strip() or any(
+                not char.isprintable() or (font is not None and (not char.isascii() or not font.has_glyph(ord(char))))
+                for char in edit.text
+            )
+        ):
             raise PdfExportError("A replacement contains unsupported characters.")
         first = lines[line_index]
         end_index = line_index

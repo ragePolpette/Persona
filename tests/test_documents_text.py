@@ -93,6 +93,12 @@ def test_experimental_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(t
     assert restored.exit_code == 0, restored.output
     assert (tmp_path / "reply.restored.txt").read_text(encoding="utf-8") == "Mario Rossi scrive a mario.rossi@example.test."
 
+    restored_pdf = runner.invoke(cli.app, ["restore", str(out), "-p", "t"])
+    assert restored_pdf.exit_code == 0, restored_pdf.output
+    recovered = open_document(out.with_name("export.restored.pdf")).segments[0].text
+    assert "Mario Rossi" in recovered and "mario.rossi@example.test" in recovered
+    assert "[PERSONA_1]" not in recovered and "[EMAIL_1]" not in recovered
+
 
 def test_experimental_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp_path: Path, cli_env: Path) -> None:
     pytest.importorskip("pymupdf")

@@ -8,6 +8,7 @@ from pdfminer.high_level import extract_text
 pymupdf = pytest.importorskip("pymupdf")
 
 from persona_pdf import PdfExportError, PdfSource, Replacement  # noqa: E402
+from persona_pdf.restore import PdfRestoreSource  # noqa: E402
 
 
 def test_rebuild_keeps_page_geometry_replaces_text_and_discards_original_objects() -> None:
@@ -122,3 +123,25 @@ def test_removes_a_separate_logo_even_when_the_pdf_has_trailing_padding() -> Non
         assert output[0].get_text().strip() == "Referente: [PERSONA_1]"
         assert before.pixel(40, 35) == (0, 0, 0)
         assert output[0].get_pixmap().pixel(40, 35) == (255, 255, 255)
+
+
+def test_restoring_a_pdf_response_preserves_unedited_graphics_and_pages() -> None:
+    with pymupdf.open() as original:
+        first = original.new_page(width=400, height=230)
+        first.draw_rect((25, 30, 365, 150))
+        first.insert_text((40, 56), "Destinatario: [PERSONA_1], confermato.", fontsize=12)
+        first.insert_text((40, 95), "Totale: 120,00 EUR", fontsize=12)
+        second = original.new_page(width=300, height=200)
+        second.insert_text((40, 80), "Seconda pagina modificata.", fontsize=12)
+        data = original.tobytes()
+    document = PdfRestoreSource(data)
+    mark = "[PERSONA_1]"
+    start = document.pages[0].index(mark)
+    result = document.render({0: [Replacement(start, start + len(mark), "Anna Rosiè")]})
+    with pymupdf.open(stream=result) as output, pymupdf.open(stream=data) as input_pdf:
+        assert [page.rect for page in output] == [page.rect for page in input_pdf]
+        assert "Anna Rosiè" in output[0].get_text()
+        assert mark not in output[0].get_text()
+        assert output[1].get_pixmap().samples == input_pdf[1].get_pixmap().samples
+        other_area = pymupdf.Rect(24, 80, 366, 151)
+        assert output[0].get_pixmap(clip=other_area).samples == input_pdf[0].get_pixmap(clip=other_area).samples
