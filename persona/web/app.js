@@ -9,7 +9,7 @@ const mobile = matchMedia("(max-width: 720px)");
 const demo = window.personaDemo;
 const state = {
   mode: "mask", input: "text", file: null, review: null, extra: [],
-  result: null, last: null, busy: false, closed: false, formats: [], pdfOutput: false,
+  result: null, last: null, busy: false, closed: false, formats: [], pdfOutput: false, pdfSetup: "",
 };
 const limit = 20 * 1024 * 1024;
 const types = {
@@ -97,6 +97,7 @@ function useProjects(data, selected = $("project").value) {
   $("vault-path").textContent = data.location;
   state.formats = data.formats;
   state.pdfOutput = data.pdfOutput === true;
+  state.pdfSetup = data.pdfSetup ?? "";
   const accept = state.formats.map(format => "." + format.toLowerCase()).join(",");
   $("input-file").accept = $("reference-file").accept = accept;
   updateFormats();
@@ -106,7 +107,10 @@ function updateFormats() {
   const extension = file => file.name.split(".").at(-1).toLowerCase();
   const file = state.input === "file" && state.file;
   const isPdf = file && extension(file) === "pdf";
-  $("pdf-format").hidden = !(state.pdfOutput && isPdf && state.mode === "mask");
+  const isMaskingPdf = isPdf && state.mode === "mask";
+  $("pdf-format").hidden = !(state.pdfOutput && isMaskingPdf);
+  $("pdf-setup").hidden = !(isMaskingPdf && !state.pdfOutput && state.pdfSetup);
+  $("pdf-setup").textContent = $("pdf-setup").hidden ? "" : state.pdfSetup;
   const output = !file || isPdf ? (wantsPdfOutput() ? "PDF" : "TXT") : extension(file).toUpperCase();
   const formats = state.formats.map(format => format === "PDF" ? "PDF con testo" : format).join(", ");
   $("formats").textContent = formats
@@ -152,7 +156,7 @@ function setInput(kind) {
 function clearSource() {
   state.file = null;
   $("input-file").value = "";
-  $("pdf-output").value = "txt";
+  $("pdf-output").value = "pdf";
   $("file-name").textContent = "Nessun file selezionato";
   $("remove").hidden = true;
 }

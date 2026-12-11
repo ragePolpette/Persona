@@ -2,7 +2,7 @@
 
 Persona maschera i dati sensibili prima di condividere un documento e può ripristinare i valori usando il vault locale del progetto. L'app funziona sul dispositivo, con interfaccia browser locale e CLI.
 
-- File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. L'output PDF predefinito è un TXT UTF-8. Un extra abilita l'esportazione sperimentale in PDF.
+- File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. Un extra abilita l'esportazione sperimentale in PDF. La CLI esporta i PDF in TXT senza `--pdf-output`.
 - Lo stesso progetto conserva le associazioni tra valori e segnaposto. Usa il documento effettivamente condiviso per limitare il ripristino ai suoi segnaposto e individuare quelli mancanti.
 - I vault esistenti si aprono con la stessa password e si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`.
 
@@ -43,7 +43,7 @@ python -m pip install ".[pdf-export]"
 persona anonymize documento.pdf -p progetto --pdf-output
 ```
 
-Dall'interfaccia locale, dopo aver scelto il PDF seleziona **PDF impaginato · sperimentale** come formato di uscita.
+Dall'interfaccia locale, dopo l'attivazione, **PDF impaginato · sperimentale** è il formato di uscita predefinito quando mascheri un PDF. Puoi scegliere TXT dal menu.
 
 Il motore mantiene le dimensioni e l'aspetto delle pagine compatibili. Rimuove i caratteri selezionati, disegna i segnaposto al loro posto e crea un nuovo PDF con pagine raster a 200 dpi e testo selezionabile. Link, metadati e allegati del sorgente vengono scartati. I segnaposto restano utilizzabili tramite il vault locale.
 

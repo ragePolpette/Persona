@@ -67,7 +67,7 @@ class PdfExportDocument:
         try:
             self._source = PdfSource(path.read_bytes())
         except (OSError, PdfExportError) as exc:
-            raise InputError(f"Cannot prepare PDF export: {exc} Use the default TXT output for this file.") from exc
+            raise InputError(f"Cannot prepare PDF export: {exc} Choose TXT output for this file.") from exc
         self.segments = [Segment(f"page:{index}", text) for index, text in enumerate(self._source.pages)]
 
     def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None:
@@ -79,13 +79,13 @@ class PdfExportDocument:
                 for index, segment in enumerate(self.segments)
             }))
         except (OSError, PdfExportError) as exc:
-            raise InputError(f"Cannot complete PDF export: {exc} Use the default TXT output for this file.") from exc
+            raise InputError(f"Cannot complete PDF export: {exc} Choose TXT output for this file.") from exc
 
     def readback(self, path: Path) -> str:
         # This writer always creates exactly one verified page image plus a new text layer.
         text, warnings = _read_pdf(path, warn_about_images=False)
         if warnings:
-            raise InputError("The PDF export failed independent text extraction. Use the default TXT output for this file.")
+            raise InputError("The PDF export failed independent text extraction. Choose TXT output for this file.")
         return text
 
 
