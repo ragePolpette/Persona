@@ -19,3 +19,4 @@ jobs:
       - run: python -m pip install "ruff>=0.16,<0.18"
       - run: python -m ruff check .
       - run: python scripts/build_mockup.py
+      - run: python -m demo.build --api-origin https://api.example.test

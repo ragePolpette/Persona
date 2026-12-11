@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src @API_ORIGIN@; base-uri 'none'; form-action 'none'">
+  <meta name="demo-api" content="@API_ORIGIN@">
+  <title>Prova Persona</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6H7v20h5m8-20h5v20h-5"/><path d="M16 13v6"/></svg>Persona</div>
+    </div>
+  </header>
+  <main>
+    <div class="demo">
+      <div><strong>Prova Persona</strong><small>Maschera e ripristina dati sintetici con il motore di Persona.</small></div>
+      <label class="sr-only" for="example">Documento di esempio</label>
+      <select id="example" disabled><option>Caricamento degli esempi…</option></select>
+    </div>
+    <nav class="tabs" aria-label="Operazione">
+      <button type="button" class="tab" id="mask-tab" aria-pressed="true" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c5-3 8-6 8-11V5l-8-3-8 3v6c0 5 3 8 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Maschera</span>
+      </button>
+      <button type="button" class="tab" id="restore-tab" aria-pressed="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6"/><path d="M12 7v5l3 2"/></svg>
+        <span>Ripristina</span>
+      </button>
+    </nav>
+    <div class="layout">
+      <section class="workspace" aria-labelledby="heading">
+        <header class="intro">
+          <h1 id="heading" tabindex="-1">Documento di esempio</h1>
+          <p id="subtitle">Rivedi i dati rilevati e scegli quali mascherare.</p>
+        </header>
+        <div id="waiting" class="notice waiting" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="waiting-text"></span></div>
+        <p id="error" class="notice error" role="alert" hidden></p>
+        <button id="retry" class="secondary" type="button" hidden>Riprova</button>
+        <section id="review" aria-labelledby="review-heading" hidden>
+          <div class="section-title"><h2 id="review-heading">Originale</h2><span id="format" class="format-tag"></span></div>
+          <div id="source"></div>
+          <h2 class="demo-section">Dati rilevati</h2>
+          <p id="review-description">Deseleziona i valori che vuoi lasciare visibili.</p>
+          <ul id="review-warnings" class="notice warning" hidden></ul>
+          <fieldset id="detections" class="detections" aria-label="Valori da mascherare"></fieldset>
+          <div class="actions"><button id="apply" type="button" class="primary">Maschera documento <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="masked" aria-labelledby="masked-heading" hidden>
+          <h2 id="masked-heading" tabindex="-1">Documento mascherato</h2>
+          <p id="mask-summary"></p>
+          <div id="masked-preview"></div>
+          <ul id="mask-warnings" class="notice warning" hidden></ul>
+          <div class="result-actions">
+            <a id="download" class="secondary demo-link">Scarica esempio</a>
+            <button type="button" id="next" class="primary">Prova il ripristino <span aria-hidden="true">→</span></button>
+            <button type="button" id="edit" class="quiet">Rivedi selezione</button>
+          </div>
+        </section>
+        <section id="restored" aria-labelledby="restored-heading" hidden>
+          <h2>Risposta AI simulata</h2>
+          <pre id="answer"></pre>
+          <h2 id="restored-heading" class="demo-section" tabindex="-1">Risposta ripristinata</h2>
+          <p id="restore-summary"></p>
+          <pre id="restored-preview"></pre>
+          <div id="diagnostics" class="diagnostics"></div>
+          <div class="result-actions"><button type="button" id="back" class="secondary">Rivedi documento mascherato</button></div>
+        </section>
+      </section>
+      <aside class="aside">
+        <section class="privacy" aria-labelledby="privacy-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+          <div><h2 id="privacy-title">Demo con dati sintetici</h2>
+          <p>Il server elabora gli esempi scelti e le selezioni della revisione. Puoi usare la versione Windows per elaborare i tuoi documenti sul tuo PC.</p></div>
+        </section>
+        <section class="project" aria-labelledby="windows-title">
+          <div class="section-title"><h2 id="windows-title">Persona per Windows</h2></div>
+          <p>Usa Persona in locale con i tuoi documenti.</p>
+          <a class="secondary demo-link" href="@WINDOWS_URL@">@WINDOWS_LABEL@</a>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
