@@ -32,15 +32,15 @@ class Document(Protocol):
     def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None: ...
 
 
-def open_document(path: Path | str, *, pdf_output: bool = False) -> Document:
+def open_document(path: Path | str, *, pdf_output: bool = False, pdf_restore: bool = False) -> Document:
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix in TEXT_SUFFIXES:
         text, bom = _read_text_file(path)
         return TextDocument(path, text, output_suffix=path.suffix, bom=bom)
     if suffix == ".pdf":
-        if pdf_output:
-            return PdfExportDocument(path)
+        if pdf_output or pdf_restore:
+            return PdfExportDocument(path, restoring=pdf_restore)
         text, warnings = _read_pdf(path)
         document = TextDocument(path, text, output_suffix=".txt")
         document.warnings = warnings
@@ -57,18 +57,24 @@ def open_document(path: Path | str, *, pdf_output: bool = False) -> Document:
 class PdfExportDocument:
     output_suffix = ".pdf"
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, restoring: bool = False) -> None:
         try:
             from persona_pdf import PdfExportError, PdfSource
+            from persona_pdf.restore import PdfRestoreSource
         except ImportError as exc:
             raise InputError('Experimental PDF export requires pip install ".[pdf-export]".') from exc
         self.path = path
+        self._restoring = restoring
         self.warnings: list[str] = []
         try:
-            self._source = PdfSource(path.read_bytes())
+            source_type = PdfRestoreSource if restoring else PdfSource
+            self._source = source_type(path.read_bytes())
         except (OSError, PdfExportError) as exc:
-            raise InputError(f"Cannot prepare PDF export: {exc} Use the default TXT output for this file.") from exc
+            if restoring:
+                raise InputError(f"Cannot read PDF for restoration: {exc}") from exc
+            raise InputError(f"Cannot prepare PDF export: {exc} Choose TXT output for this file.") from exc
         self.segments = [Segment(f"page:{index}", text) for index, text in enumerate(self._source.pages)]
+        self.image_pages = self._source.image_pages
 
     def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None:
         from persona_pdf import PdfExportError, Replacement
@@ -79,13 +85,15 @@ class PdfExportDocument:
                 for index, segment in enumerate(self.segments)
             }))
         except (OSError, PdfExportError) as exc:
-            raise InputError(f"Cannot complete PDF export: {exc} Use the default TXT output for this file.") from exc
+            if self._restoring:
+                raise InputError(f"Cannot restore the PDF: {exc}") from exc
+            raise InputError(f"Cannot complete PDF export: {exc} Choose TXT output for this file.") from exc
 
     def readback(self, path: Path) -> str:
         # This writer always creates exactly one verified page image plus a new text layer.
         text, warnings = _read_pdf(path, warn_about_images=False)
         if warnings:
-            raise InputError("The PDF export failed independent text extraction. Use the default TXT output for this file.")
+            raise InputError("The PDF export failed independent text extraction. Choose TXT output for this file.")
         return text
 
 

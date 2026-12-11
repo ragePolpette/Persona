@@ -85,3 +85,16 @@ def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast
     assert result["text"] is None and not result["warnings"]
     with pdf.open(stream=base64.b64decode(result["data"])) as exported:
         assert exported[0].get_text().strip() == "Scrivi a [EMAIL_1]"
+        exported[0].insert_text((40, 100), "Nota aggiunta dopo la mascheratura.", fontsize=12)
+        modified = base64.b64encode(exported.tobytes()).decode("ascii")
+        rectangle = exported[0].rect
+
+    restored = app.restore(access | {"input": {"name": "modificato.pdf", "data": modified}})
+    assert restored["name"] == "risposta-ripristinata.pdf"
+    assert restored["text"] is None and restored["count"] == 1
+    with pdf.open(stream=base64.b64decode(restored["data"])) as output:
+        assert output[0].rect == rectangle
+        text = output[0].get_text()
+        assert "Scrivi a contatto@example.test" in text
+        assert "Nota aggiunta dopo la mascheratura." in text
+        assert "[EMAIL_1]" not in text

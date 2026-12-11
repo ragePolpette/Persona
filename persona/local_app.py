@@ -13,7 +13,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from persona.documents import SUPPORTED_SUFFIXES, Document, TextDocument, decode_text, open_document
+from persona.documents import SUPPORTED_SUFFIXES, Document, PdfExportDocument, TextDocument, decode_text, open_document
 from persona.exceptions import InputError
 from persona.review import group_spans
 from persona.vault import Vault
@@ -56,13 +56,15 @@ class LocalInput:
             raise RequestError("Il limite per ogni documento è 20 MB.", status=413)
         return cls(suffix, data)
 
-    def open(self, directory: Path, label: str, *, pdf_output: bool = False) -> Document:
+    def open(
+        self, directory: Path, label: str, *, pdf_output: bool = False, pdf_restore: bool = False,
+    ) -> Document:
         path = (directory / label).with_suffix(self.suffix)
         if self.suffix in (".txt", ".md"):
             text, bom = decode_text(self.data)
             return TextDocument(path, text, output_suffix=self.suffix, bom=bom)
         path.write_bytes(self.data)
-        return open_document(path, pdf_output=pdf_output)
+        return open_document(path, pdf_output=pdf_output, pdf_restore=pdf_restore)
 
 
 def _values(payload: dict, key: str, *, limit: int, width: int) -> list[str]:
@@ -89,6 +91,8 @@ class LocalPersona:
         self._review_key = secrets.token_bytes(32)
 
     def projects(self) -> dict:
+        pdf_output = find_spec("pymupdf") is not None
+        portable = Path(__file__).resolve().parents[1].joinpath("enable_pdf.py").is_file()
         return {
             "projects": sorted(
                 (path.stem for path in self.folder.glob("*.vault") if path.is_file() and not path.is_symlink()),
@@ -96,7 +100,11 @@ class LocalPersona:
             ),
             "location": str(self.folder),
             "formats": [suffix[1:].upper() for suffix in SUPPORTED_SUFFIXES],
-            "pdfOutput": find_spec("pymupdf") is not None,
+            "pdfOutput": pdf_output,
+            "pdfSetup": "" if pdf_output else (
+                "Per scaricare il PDF impaginato, esegui «Attiva PDF sperimentale.cmd» e riapri Persona."
+                if portable else "Per scaricare il PDF impaginato, installa l’extra pdf-export e riapri Persona."
+            ),
         }
 
     def _project(self, payload: dict, *, create: bool = False) -> tuple[Path, str]:
@@ -146,9 +154,13 @@ class LocalPersona:
             analysis = review_document(document, vault, extra_terms=extra)
             groups = group_spans(analysis)
             review = self._revision(path, source, extra, analysis, document.output_suffix)
+            warnings = list(document.warnings)
+            if isinstance(document, PdfExportDocument) and document.image_pages:
+                pages = ", ".join(map(str, document.image_pages))
+                warnings.append(f"Le immagini nelle seguenti pagine verranno rimosse dal PDF mascherato: {pages}.")
             return {
                 "groups": [{"kind": g.kind, "text": g.text, "count": g.count, "contexts": g.contexts} for g in groups],
-                "warnings": document.warnings,
+                "warnings": warnings,
                 "review": review,
             }
 
@@ -199,7 +211,7 @@ class LocalPersona:
         sent = LocalInput.from_request(payload["sent"]) if payload.get("sent") is not None else None
         with TemporaryDirectory(prefix="persona-") as directory:
             workspace = Path(directory)
-            document = source.open(workspace, "input")
+            document = source.open(workspace, "input", pdf_restore=True)
             edits, report = restore_document(
                 document, Vault.open(path, password), sent=sent.open(workspace, "sent") if sent else None
             )

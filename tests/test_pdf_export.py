@@ -8,6 +8,7 @@ from pdfminer.high_level import extract_text
 pymupdf = pytest.importorskip("pymupdf")
 
 from persona_pdf import PdfExportError, PdfSource, Replacement  # noqa: E402
+from persona_pdf.restore import PdfRestoreSource  # noqa: E402
 
 
 def test_rebuild_keeps_page_geometry_replaces_text_and_discards_original_objects() -> None:
@@ -72,15 +73,16 @@ def test_visual_page_matches_the_replacement_and_has_no_raw_source_text() -> Non
             assert image.samples == reference.get_pixmap(dpi=200).samples
 
 
-@pytest.mark.parametrize("unsupported", ["image", "annotation", "hidden text", "outlined object"])
+@pytest.mark.parametrize("unsupported", ["large image", "overlapping image", "annotation", "hidden text", "outlined object"])
 def test_blocks_unverifiable_page_content(unsupported: str) -> None:
     with pymupdf.open() as original:
         page = original.new_page()
         page.insert_text((40, 60), "Mario Bianchi", fontsize=12)
-        if unsupported == "image":
+        if unsupported in {"large image", "overlapping image"}:
             pixmap = pymupdf.Pixmap(pymupdf.csRGB, (0, 0, 2, 2), 0)
             pixmap.clear_with(255)
-            page.insert_image((40, 90, 100, 130), pixmap=pixmap)
+            box = (40, 90, 480, 550) if unsupported == "large image" else (40, 50, 100, 70)
+            page.insert_image(box, pixmap=pixmap, keep_proportion=False)
         elif unsupported == "annotation":
             page.add_text_annot((40, 60), "Mario Bianchi")
         elif unsupported == "hidden text":
@@ -100,5 +102,46 @@ def test_rejects_replacements_that_cannot_be_placed() -> None:
         document = PdfSource(original.tobytes())
     with pytest.raises(PdfExportError, match="does not fit"):
         document.render({0: [Replacement(0, 2, "[PERSONA_123]")]})
-    with pytest.raises(PdfExportError, match="spans lines"):
-        document.render({0: [Replacement(0, 5, "X")]})
+    with pytest.raises(PdfExportError, match="no matching text position"):
+        document.render({0: [Replacement(2, 5, "X")]})
+
+
+def test_removes_a_separate_logo_even_when_the_pdf_has_trailing_padding() -> None:
+    with pymupdf.open() as original:
+        page = original.new_page(width=320, height=240)
+        logo = pymupdf.Pixmap(pymupdf.csRGB, (0, 0, 10, 10), 0)
+        logo.clear_with(0)
+        page.insert_image((25, 20, 55, 50), pixmap=logo)
+        page.insert_text((25, 90), "Referente: Mario Bianchi", fontsize=12)
+        before = page.get_pixmap()
+        data = original.tobytes() + b"\0" * 42_000
+    document = PdfSource(data)
+    assert document.image_pages == (1,)
+    start = document.pages[0].index("Mario Bianchi")
+    result = document.render({0: [Replacement(start, start + len("Mario Bianchi"), "[PERSONA_1]")]})
+    with pymupdf.open(stream=result) as output:
+        assert output[0].get_text().strip() == "Referente: [PERSONA_1]"
+        assert before.pixel(40, 35) == (0, 0, 0)
+        assert output[0].get_pixmap().pixel(40, 35) == (255, 255, 255)
+
+
+def test_restoring_a_pdf_response_preserves_unedited_graphics_and_pages() -> None:
+    with pymupdf.open() as original:
+        first = original.new_page(width=400, height=230)
+        first.draw_rect((25, 30, 365, 150))
+        first.insert_text((40, 56), "Destinatario: [PERSONA_1], confermato.", fontsize=12)
+        first.insert_text((40, 95), "Totale: 120,00 EUR", fontsize=12)
+        second = original.new_page(width=300, height=200)
+        second.insert_text((40, 80), "Seconda pagina modificata.", fontsize=12)
+        data = original.tobytes()
+    document = PdfRestoreSource(data)
+    mark = "[PERSONA_1]"
+    start = document.pages[0].index(mark)
+    result = document.render({0: [Replacement(start, start + len(mark), "Anna Rosiè")]})
+    with pymupdf.open(stream=result) as output, pymupdf.open(stream=data) as input_pdf:
+        assert [page.rect for page in output] == [page.rect for page in input_pdf]
+        assert "Anna Rosiè" in output[0].get_text()
+        assert mark not in output[0].get_text()
+        assert output[1].get_pixmap().samples == input_pdf[1].get_pixmap().samples
+        other_area = pymupdf.Rect(24, 80, 366, 151)
+        assert output[0].get_pixmap(clip=other_area).samples == input_pdf[0].get_pixmap(clip=other_area).samples
