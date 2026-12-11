@@ -63,3 +63,25 @@ def test_blocked_mask_leaves_the_vault_unchanged(tmp_path, monkeypatch):
         "blocked": True, "leaks": ["mario@example.test"], "warnings": [],
     }
     assert vault_file.read_bytes() == before
+
+
+def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast_kdf):
+    pdf = pytest.importorskip("pymupdf")
+    with pdf.open() as original:
+        original.new_page().insert_text((40, 55), "Scrivi a contatto@example.test", fontsize=12)
+        data = base64.b64encode(original.tobytes()).decode("ascii")
+    app = LocalPersona(tmp_path)
+    access = {"project": "demo", "password": "test"}
+    assert app.create(access)["pdfOutput"] is True
+    draft = access | {"input": {"name": "documento.pdf", "data": data}}
+    txt_review = app.review(draft)
+    with pytest.raises(RequestError, match="Analizzalo di nuovo"):
+        app.mask(draft | {"pdfOutput": True, "review": txt_review["review"]})
+
+    draft["pdfOutput"] = True
+    review = app.review(draft)
+    result = app.mask(draft | {"review": review["review"]})
+    assert result["name"] == "documento-mascherato.pdf"
+    assert result["text"] is None and not result["warnings"]
+    with pdf.open(stream=base64.b64decode(result["data"])) as exported:
+        assert exported[0].get_text().strip() == "Scrivi a [EMAIL_1]"

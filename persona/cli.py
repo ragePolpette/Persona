@@ -12,7 +12,7 @@ from uuid import uuid4
 
 import typer
 
-from persona.documents import SUPPORTED_SUFFIXES, Document, TextDocument, decode_text, open_document
+from persona.documents import SUPPORTED_SUFFIXES, Document, PdfExportDocument, TextDocument, decode_text, open_document
 from persona.engine import Leak, verify
 from persona.exceptions import InputError, PersonaError
 from persona.placeholders import KINDS
@@ -197,6 +197,7 @@ def anonymize(
     ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Only show what would be masked."),
     force: bool = typer.Option(False, "--force", help="Write the file despite leaks or incomplete verification."),
+    pdf_output: bool = typer.Option(False, "--pdf-output", help="Experimental: keep a searchable PDF for compatible PDF inputs."),
     review: bool = typer.Option(False, "--review", help="Go through each detection before masking."),
     exclude: list[str] = typer.Option([], "--exclude", "-x", help="Do not mask this exact text (this time only)."),
     recursive: bool = typer.Option(False, "--recursive", "-r", help="With a directory: include subdirectories."),
@@ -214,6 +215,8 @@ def anonymize(
     if stdin and not os.environ.get("PERSONA_PASSWORD") and not _terminal_available():
         raise InputError("With --stdin there is no terminal to ask the vault password: set PERSONA_PASSWORD.")
     is_dir = path is not None and path.is_dir()
+    if pdf_output and (stdin or stdout or force or (not is_dir and path.suffix.lower() != ".pdf")):
+        raise InputError("--pdf-output requires a PDF file or directory and cannot be combined with --stdin, --stdout or --force.")
     if review and (stdin or json_report):
         raise InputError("--review is interactive: it cannot be combined with --stdin or --json.")
     if json_report and (stdout or (stdin and out is None)):
@@ -245,7 +248,7 @@ def anonymize(
             reports.append(FileReport(str(source), "skipped", error=f"unsupported file type '{source.suffix}'"))
             continue
         try:
-            document = loaded.get(source) or open_document(source)
+            document = loaded.get(source) or open_document(source, pdf_output=pdf_output)
         except InputError as exc:
             if not is_dir:
                 raise
@@ -384,6 +387,8 @@ def _anonymize_document(
         if target is None or into_directory:
             folder = target if target is not None else source.parent
             target = folder / f"persona-{uuid4().hex}.anon{document.output_suffix}"
+        if isinstance(document, PdfExportDocument) and (target.suffix.lower() != ".pdf" or target.resolve() == source.resolve()):
+            raise InputError("Choose a .pdf output path different from the source PDF.")
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=target.parent, prefix=".persona-staging-") as workdir:
             staging = Path(workdir) / target.name

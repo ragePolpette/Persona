@@ -71,13 +71,12 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
         with ZipFile(runtime_archive(cache)) as distribution:
             distribution.extractall(runtime)
         (runtime / "python313._pth").write_text(
-            "python313.zip\n.\n../app\n../app/site-packages\n", encoding="ascii"
+            "python313.zip\n.\n../app\n../app/site-packages\n../app/pdf-dependencies\n", encoding="ascii"
         )
 
         app = staging / "app"
-        shutil.copytree(
-            ROOT / "persona", app / "persona", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
-        )
+        for package in ("persona", "persona_pdf"):
+            shutil.copytree(ROOT / package, app / package, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         pip = [
             sys.executable, "-m", "pip", "--disable-pip-version-check", "install",
             "--no-compile", "--no-deps", "--only-binary=:all:",
@@ -94,13 +93,20 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
         shutil.rmtree(app / "site-packages" / "bin", ignore_errors=True)
         shutil.rmtree(app / "site-packages" / "Scripts", ignore_errors=True)
 
-        shutil.copytree(ROOT / "scripts" / "portable", staging, dirs_exist_ok=True)
+        shutil.copytree(
+            ROOT / "scripts" / "portable", staging, dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
         shutil.copyfile(ROOT / "LICENSE", staging / "LICENSE.txt")
         (staging / "Avvia Persona.cmd").write_bytes(
             b'@echo off\r\nsetlocal\r\nstart "" "%~dp0runtime\\pythonw.exe" -B "%~dp0app\\launch.pyw"\r\n'
         )
         (staging / "persona.cmd").write_bytes(
             b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B -m persona.cli %*\r\n'
+        )
+        (staging / "Attiva PDF sperimentale.cmd").write_bytes(
+            b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B "%~dp0app\\enable_pdf.py"\r\n'
+            b'set "result=%ERRORLEVEL%"\r\npause\r\nexit /b %result%\r\n'
         )
         destination.mkdir(parents=True, exist_ok=True)
         output = destination / "Persona-Windows-x64.zip"

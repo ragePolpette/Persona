@@ -9,6 +9,7 @@ import json
 import re
 import secrets
 from dataclasses import dataclass
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -55,13 +56,13 @@ class LocalInput:
             raise RequestError("Il limite per ogni documento è 20 MB.", status=413)
         return cls(suffix, data)
 
-    def open(self, directory: Path, label: str) -> Document:
+    def open(self, directory: Path, label: str, *, pdf_output: bool = False) -> Document:
         path = (directory / label).with_suffix(self.suffix)
         if self.suffix in (".txt", ".md"):
             text, bom = decode_text(self.data)
             return TextDocument(path, text, output_suffix=self.suffix, bom=bom)
         path.write_bytes(self.data)
-        return open_document(path)
+        return open_document(path, pdf_output=pdf_output)
 
 
 def _values(payload: dict, key: str, *, limit: int, width: int) -> list[str]:
@@ -95,6 +96,7 @@ class LocalPersona:
             ),
             "location": str(self.folder),
             "formats": [suffix[1:].upper() for suffix in SUPPORTED_SUFFIXES],
+            "pdfOutput": find_spec("pymupdf") is not None,
         }
 
     def _project(self, payload: dict, *, create: bool = False) -> tuple[Path, str]:
@@ -131,26 +133,29 @@ class LocalPersona:
     def _mask(self, payload: dict, *, confirm: bool) -> dict:
         path, password = self._project(payload)
         source = LocalInput.from_request(payload.get("input"))
+        pdf_output = payload.get("pdfOutput", False)
+        if type(pdf_output) is not bool or (pdf_output and source.suffix != ".pdf"):
+            raise RequestError("L’esportazione PDF richiede un documento PDF.")
         extra = _values(payload, "extra", limit=50, width=250)
         with TemporaryDirectory(prefix="persona-") as directory:
             workspace = Path(directory)
-            document = source.open(workspace, "input")
+            document = source.open(workspace, "input", pdf_output=pdf_output)
             vault = Vault.open(path, password)
             if confirm:
                 return self._mask_result(payload, document, workspace, path, vault, source, extra)
             analysis = review_document(document, vault, extra_terms=extra)
             groups = group_spans(analysis)
-            review = self._revision(path, source, extra, analysis)
+            review = self._revision(path, source, extra, analysis, document.output_suffix)
             return {
                 "groups": [{"kind": g.kind, "text": g.text, "count": g.count, "contexts": g.contexts} for g in groups],
                 "warnings": document.warnings,
                 "review": review,
             }
 
-    def _revision(self, path, source, extra, analysis) -> str:
+    def _revision(self, path, source, extra, analysis, output_suffix) -> str:
         # Tie approval to the exact input and detection set, including location and categorisation.
         spans = [(s.segment, s.start, s.end, s.kind, s.text, s.case_sensitive) for s in analysis.spans]
-        context = json.dumps([path.name, source.suffix, extra, spans], ensure_ascii=True).encode("ascii")
+        context = json.dumps([path.name, source.suffix, output_suffix, extra, spans], ensure_ascii=True).encode("ascii")
         digest = hashlib.sha256(source.data).digest()
         return hmac.digest(self._review_key, digest + context, "sha256").hex()
 
@@ -158,7 +163,7 @@ class LocalPersona:
         analysis = review_document(document, vault, extra_terms=extra)
         revision = payload.get("review")
         if not isinstance(revision, str) or not revision.isascii() or not hmac.compare_digest(
-            revision, self._revision(path, source, extra, analysis)
+            revision, self._revision(path, source, extra, analysis, document.output_suffix)
         ):
             raise RequestError("Il progetto o il documento è cambiato. Analizzalo di nuovo.", status=409)
 
@@ -177,6 +182,8 @@ class LocalPersona:
                 "leaks": list(dict.fromkeys(leak.text for leak in masked.leaks)),
                 "warnings": masked.warnings,
             }
+        if document.output_suffix == ".pdf" and output.stat().st_size > MAX_INPUT:
+            raise RequestError("Il PDF esportato supera 20 MB. Scegli il formato TXT.", status=413)
         # Read the completed result before committing, and save the vault before returning it.
         result = _result(output, masked.text)
         vault.save()
