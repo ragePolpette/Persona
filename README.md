@@ -47,7 +47,9 @@ Dall'interfaccia locale, dopo aver scelto il PDF seleziona **PDF impaginato · s
 
 Il motore mantiene le dimensioni e l'aspetto delle pagine compatibili. Rimuove i caratteri selezionati, disegna i segnaposto al loro posto e crea un nuovo PDF con pagine raster a 200 dpi e testo selezionabile. Link, metadati e allegati del sorgente vengono scartati. I segnaposto restano utilizzabili tramite il vault locale.
 
-Il prototipo è pensato per PDF nativi con testo orizzontale, anche con tabelle semplici. Blocca l'output se incontra elementi come scansioni, immagini, moduli, firme, annotazioni o sostituzioni che attraversano più righe o superano lo spazio disponibile. In questi casi resta disponibile l'estrazione in TXT, dove possibile. L'extra usa PyMuPDF, disponibile con licenza AGPLv3 o commerciale. La build portable standard usa il percorso TXT.
+Il prototipo è pensato per PDF nativi con testo orizzontale, anche con tabelle semplici. Blocca l'output se incontra elementi come scansioni, immagini, moduli, firme, annotazioni o sostituzioni che attraversano più righe o superano lo spazio disponibile. In questi casi resta disponibile l'estrazione in TXT, dove possibile. L'extra usa PyMuPDF, disponibile con licenza AGPLv3 o commerciale.
+
+Su Windows portable, avvia `Attiva PDF sperimentale.cmd` e riapri Persona. L'attivazione scarica e verifica PyMuPDF una volta sola. L'elaborazione dei documenti avviene offline.
 
 Durante il mascheramento, Persona verifica il contenuto che può leggere e segnala gli elementi che richiedono un controllo manuale, come immagini, grafici e numeri salvati come celle numeriche in Excel. Rivedi il risultato prima di condividerlo.
 

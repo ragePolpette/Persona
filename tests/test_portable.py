@@ -1,9 +1,11 @@
 """Smoke test of the extracted Windows distribution, using its own Python."""
 
 import base64
+import hashlib
 import json
 import os
 import subprocess
+from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
@@ -11,6 +13,28 @@ from zipfile import ZipFile
 import pytest
 from docx import Document
 from openpyxl import Workbook, load_workbook
+
+from scripts.portable.app import enable_pdf
+
+
+def test_optional_pdf_installer_checks_hash_and_can_be_repeated(tmp_path, monkeypatch):
+    with BytesIO() as buffer:
+        with ZipFile(buffer, "w") as archive:
+            archive.writestr("pymupdf/__init__.py", "")
+        wheel = buffer.getvalue()
+    monkeypatch.setattr(enable_pdf, "WHEEL_SIZE", len(wheel))
+    monkeypatch.setattr(enable_pdf, "WHEEL_SHA256", hashlib.sha256(wheel).hexdigest())
+    destination = tmp_path / "pdf-dependencies"
+    monkeypatch.setattr(enable_pdf, "urlopen", lambda *args, **kwargs: BytesIO(b"0" * len(wheel)))
+    with pytest.raises(ValueError, match="hash"):
+        enable_pdf.install(destination)
+    assert not destination.exists()
+
+    monkeypatch.setattr(enable_pdf, "urlopen", lambda *args, **kwargs: BytesIO(wheel))
+    enable_pdf.install(destination)
+    assert (destination / "pymupdf" / "__init__.py").is_file()
+    monkeypatch.setattr(enable_pdf, "urlopen", lambda *args, **kwargs: pytest.fail("Unexpected second download"))
+    enable_pdf.install(destination)
 
 
 @pytest.mark.skipif(
