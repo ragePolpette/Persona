@@ -13,7 +13,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from persona.documents import SUPPORTED_SUFFIXES, Document, TextDocument, decode_text, open_document
+from persona.documents import SUPPORTED_SUFFIXES, Document, PdfExportDocument, TextDocument, decode_text, open_document
 from persona.exceptions import InputError
 from persona.review import group_spans
 from persona.vault import Vault
@@ -152,9 +152,13 @@ class LocalPersona:
             analysis = review_document(document, vault, extra_terms=extra)
             groups = group_spans(analysis)
             review = self._revision(path, source, extra, analysis, document.output_suffix)
+            warnings = list(document.warnings)
+            if isinstance(document, PdfExportDocument) and document.image_pages:
+                pages = ", ".join(map(str, document.image_pages))
+                warnings.append(f"Le immagini nelle seguenti pagine verranno rimosse dal PDF mascherato: {pages}.")
             return {
                 "groups": [{"kind": g.kind, "text": g.text, "count": g.count, "contexts": g.contexts} for g in groups],
-                "warnings": document.warnings,
+                "warnings": warnings,
                 "review": review,
             }
 

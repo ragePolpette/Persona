@@ -114,6 +114,30 @@ def test_experimental_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp
     assert not output.exists()
 
 
+def test_pdf_export_masks_labeled_invoice_fields_and_a_wrapped_site_address(tmp_path: Path, cli_env: Path) -> None:
+    pytest.importorskip("pymupdf")
+    masked_fields = [
+        "aurora srl", "VIA DEI CORALLI 5", "00136 ROMA (RM)", "111222333444555",
+        "912340599876", "zzsintetico123456", "Monte Verde via A.", "Verdi 240/C", "DUMMY11",
+    ]
+    path = make_pdf(tmp_path / "invoice.pdf", [
+        "Spett.le", masked_fields[0], masked_fields[1], masked_fields[2],
+        f"P.IVA: {masked_fields[3]} C.F.: {masked_fields[4]}",
+        f"IBAN {masked_fields[5]}", f"immobile sito in {masked_fields[6]}", f"{masked_fields[7]}.",
+        f"Cod.destinatario: {masked_fields[8]}", "Imponibile 12300,00",
+    ])
+    out = tmp_path / "invoice-masked.pdf"
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["init", "-p", "t"]).exit_code == 0
+    result = runner.invoke(cli.app, ["anonymize", str(path), "--pdf-output", "-p", "t", "-o", str(out)])
+    assert result.exit_code == 0, result.output
+    extracted = open_document(out).segments[0].text
+    assert all(value.casefold() not in extracted.casefold() for value in masked_fields)
+    assert all(f"[{kind}_1]" in extracted for kind in ("AZIENDA", "INDIRIZZO", "PIVA", "CF", "IBAN", "ALTRO"))
+    assert "Imponibile 12300,00" in extracted
+    assert "." not in extracted.splitlines()
+
+
 def _anonymize_cli(path: Path) -> CliRunner:
     runner = CliRunner()
     assert runner.invoke(cli.app, ["init", "-p", "enc"]).exit_code == 0

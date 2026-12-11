@@ -11,6 +11,7 @@ import pymupdf as pdf
 
 _DPI = 200
 _MAX_PIXELS = 160_000_000
+_MAX_DECORATIVE_IMAGE_AREA = 0.10
 _MIN_TYPE_SIZE = 6
 _TEXT_FLAGS = pdf.TEXTFLAGS_RAWDICT & ~(pdf.TEXT_PRESERVE_IMAGES | pdf.TEXT_USE_CID_FOR_UNKNOWN_UNICODE)
 
@@ -49,6 +50,12 @@ class _Line:
         return "".join(glyph.text for glyph in self.glyphs)
 
 
+@dataclass(frozen=True, slots=True)
+class _PageLayout:
+    lines: list[_Line]
+    images: tuple[pdf.Rect, ...]
+
+
 def _lines(page: pdf.Page) -> list[_Line]:
     lines = []
     offset = 0
@@ -67,11 +74,11 @@ def _lines(page: pdf.Page) -> list[_Line]:
     return lines
 
 
-def _check_page(page: pdf.Page, lines: list[_Line]) -> None:
+def _check_page(page: pdf.Page, lines: list[_Line]) -> tuple[pdf.Rect, ...]:
     if page.rotation:
         raise PdfExportError("Rotated pages are outside the experimental PDF export.")
-    if page.get_image_info() or page.get_xobjects():
-        raise PdfExportError("Pages with images or nested graphics require manual review.")
+    if page.get_xobjects():
+        raise PdfExportError("Pages with nested graphics require manual review.")
     if page.first_annot is not None:
         raise PdfExportError("Pages with annotations require manual review.")
     traced = Counter()
@@ -94,11 +101,30 @@ def _check_page(page: pdf.Page, lines: list[_Line]) -> None:
         items = drawing["items"]
         if not (all(item[0] == "re" for item in items) or (drawing["type"] == "s" and all(item[0] == "l" for item in items))):
             raise PdfExportError("Pages with artwork beyond simple rules and boxes require manual review.")
+    images = tuple(pdf.Rect(item["bbox"]) & page.rect for item in page.get_image_info())
+    if images and (
+        sum(bounds.get_area() for bounds in images) > page.rect.get_area() * _MAX_DECORATIVE_IMAGE_AREA
+        or any(bounds.intersects(glyph.bounds) for bounds in images for line in lines for glyph in line.glyphs)
+    ):
+        raise PdfExportError("Scans, large images, or images overlapping text require manual review.")
+    return images
 
 
 def _glyph_key(glyph: _Glyph) -> tuple[str, float, float]:
     x, y = glyph.origin
     return glyph.text, round(x, 2), round(y, 2)
+
+
+def _remove_images(page: pdf.Page, images: tuple[pdf.Rect, ...]) -> None:
+    for bounds in images:
+        page.add_redact_annot(bounds, fill=False, cross_out=False)
+    page.apply_redactions(
+        images=pdf.PDF_REDACT_IMAGE_REMOVE,
+        graphics=pdf.PDF_REDACT_LINE_ART_NONE,
+        text=pdf.PDF_REDACT_TEXT_NONE,
+    )
+    if page.get_image_info():
+        raise PdfExportError("The page still contains source images after removal.")
 
 
 def _remove_text(page: pdf.Page, lines: list[_Line], replacements: Mapping[int, list[Replacement]]) -> None:
@@ -157,14 +183,23 @@ def _group_replacements(lines: list[_Line], edits: Sequence[Replacement], font: 
             raise PdfExportError("Invalid or overlapping PDF replacements.")
         while line_index < len(lines) and edit.start >= lines[line_index].end:
             line_index += 1
-        if line_index == len(lines) or not lines[line_index].start <= edit.start < edit.end <= lines[line_index].end:
-            raise PdfExportError("A replacement spans lines or has no matching text position.")
+        if line_index == len(lines) or not lines[line_index].start <= edit.start < lines[line_index].end:
+            raise PdfExportError("A replacement has no matching text position.")
         if edit.text and (not edit.text.strip() or any(not 32 <= ord(char) <= 126 or not font.has_glyph(ord(char)) for char in edit.text)):
             raise PdfExportError("A replacement contains unsupported characters.")
-        selected = lines[line_index].text[edit.start - lines[line_index].start : edit.end - lines[line_index].start]
-        if not selected.strip() or selected != selected.strip():
+        first = lines[line_index]
+        end_index = line_index
+        while end_index < len(lines) and edit.end > lines[end_index].end:
+            end_index += 1
+        if end_index == len(lines) or edit.end <= lines[end_index].start:
+            raise PdfExportError("A replacement has no matching text position.")
+        last = lines[end_index]
+        if first.glyphs[edit.start - first.start].text.isspace() or last.glyphs[edit.end - last.start - 1].text.isspace():
             raise PdfExportError("A replacement must start and end on visible text.")
-        groups.setdefault(lines[line_index].start, []).append(edit)
+        for line in lines[line_index : end_index + 1]:
+            fragment = Replacement(max(edit.start, line.start), min(edit.end, line.end), edit.text if line is first else "")
+            groups.setdefault(line.start, []).append(fragment)
+        line_index = end_index
         cursor = edit.end
     return groups
 
@@ -189,16 +224,19 @@ class PdfSource:
     """An immutable input snapshot. Page offsets refer to the strings in pages, indexed from zero."""
 
     def __init__(self, data: bytes) -> None:
-        self._data = data
+        # Some producers pad the PDF with NUL bytes beyond the final end-of-file marker.
+        trimmed = data.rstrip(b"\x00\t\n\x0c\r ")
+        self._data = trimmed if trimmed.endswith(b"%%EOF") else data
         try:
-            self._lines = self._inspect()
+            self._layout = self._inspect()
         except (RuntimeError, ValueError, OverflowError) as exc:
             if isinstance(exc, PdfExportError):
                 raise
             raise PdfExportError("Could not inspect the PDF for export.") from exc
-        self.pages = tuple("\n".join(line.text for line in lines) for lines in self._lines)
+        self.pages = tuple("\n".join(line.text for line in page.lines) for page in self._layout)
+        self.image_pages = tuple(index for index, page in enumerate(self._layout, start=1) if page.images)
 
-    def _inspect(self) -> list[list[_Line]]:
+    def _inspect(self) -> list[_PageLayout]:
         pages = []
         pixels = 0
         with pdf.open(stream=self._data, filetype="pdf") as source:
@@ -212,11 +250,11 @@ class PdfSource:
                     if pixels > _MAX_PIXELS:
                         raise PdfExportError("The PDF exceeds the experimental export size limit.")
                     lines = _lines(page)
-                    _check_page(page, lines)
+                    images = _check_page(page, lines)
                     text = "".join(line.text for line in lines)
                     if not text.strip() or "\ufffd" in text or any(len(glyph.text) != 1 for line in lines for glyph in line.glyphs):
                         raise PdfExportError("The page has no fully extractable text.")
-                    pages.append(lines)
+                    pages.append(_PageLayout(lines, images))
                 except PdfExportError as exc:
                     raise PdfExportError(f"Page {page.number + 1}: {exc}") from exc
         return pages
@@ -235,9 +273,12 @@ class PdfSource:
         font = pdf.Font("helv")
         expected = []
         with pdf.open(stream=self._data, filetype="pdf") as source, pdf.open() as output:
-            for page, lines in zip(source, self._lines, strict=True):
+            for page, layout in zip(source, self._layout, strict=True):
                 try:
+                    lines = layout.lines
                     groups = _group_replacements(lines, replacements.get(page.number, ()), font)
+                    if layout.images:
+                        _remove_images(page, layout.images)
                     if groups:
                         _remove_text(page, lines, groups)
                     for line in lines:

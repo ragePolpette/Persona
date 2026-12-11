@@ -72,15 +72,16 @@ def test_visual_page_matches_the_replacement_and_has_no_raw_source_text() -> Non
             assert image.samples == reference.get_pixmap(dpi=200).samples
 
 
-@pytest.mark.parametrize("unsupported", ["image", "annotation", "hidden text", "outlined object"])
+@pytest.mark.parametrize("unsupported", ["large image", "overlapping image", "annotation", "hidden text", "outlined object"])
 def test_blocks_unverifiable_page_content(unsupported: str) -> None:
     with pymupdf.open() as original:
         page = original.new_page()
         page.insert_text((40, 60), "Mario Bianchi", fontsize=12)
-        if unsupported == "image":
+        if unsupported in {"large image", "overlapping image"}:
             pixmap = pymupdf.Pixmap(pymupdf.csRGB, (0, 0, 2, 2), 0)
             pixmap.clear_with(255)
-            page.insert_image((40, 90, 100, 130), pixmap=pixmap)
+            box = (40, 90, 480, 550) if unsupported == "large image" else (40, 50, 100, 70)
+            page.insert_image(box, pixmap=pixmap, keep_proportion=False)
         elif unsupported == "annotation":
             page.add_text_annot((40, 60), "Mario Bianchi")
         elif unsupported == "hidden text":
@@ -100,5 +101,24 @@ def test_rejects_replacements_that_cannot_be_placed() -> None:
         document = PdfSource(original.tobytes())
     with pytest.raises(PdfExportError, match="does not fit"):
         document.render({0: [Replacement(0, 2, "[PERSONA_123]")]})
-    with pytest.raises(PdfExportError, match="spans lines"):
-        document.render({0: [Replacement(0, 5, "X")]})
+    with pytest.raises(PdfExportError, match="no matching text position"):
+        document.render({0: [Replacement(2, 5, "X")]})
+
+
+def test_removes_a_separate_logo_even_when_the_pdf_has_trailing_padding() -> None:
+    with pymupdf.open() as original:
+        page = original.new_page(width=320, height=240)
+        logo = pymupdf.Pixmap(pymupdf.csRGB, (0, 0, 10, 10), 0)
+        logo.clear_with(0)
+        page.insert_image((25, 20, 55, 50), pixmap=logo)
+        page.insert_text((25, 90), "Referente: Mario Bianchi", fontsize=12)
+        before = page.get_pixmap()
+        data = original.tobytes() + b"\0" * 42_000
+    document = PdfSource(data)
+    assert document.image_pages == (1,)
+    start = document.pages[0].index("Mario Bianchi")
+    result = document.render({0: [Replacement(start, start + len("Mario Bianchi"), "[PERSONA_1]")]})
+    with pymupdf.open(stream=result) as output:
+        assert output[0].get_text().strip() == "Referente: [PERSONA_1]"
+        assert before.pixel(40, 35) == (0, 0, 0)
+        assert output[0].get_pixmap().pixel(40, 35) == (255, 255, 255)

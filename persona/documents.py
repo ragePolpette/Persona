@@ -69,6 +69,7 @@ class PdfExportDocument:
         except (OSError, PdfExportError) as exc:
             raise InputError(f"Cannot prepare PDF export: {exc} Choose TXT output for this file.") from exc
         self.segments = [Segment(f"page:{index}", text) for index, text in enumerate(self._source.pages)]
+        self.image_pages = self._source.image_pages
 
     def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None:
         from persona_pdf import PdfExportError, Replacement
