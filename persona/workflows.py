@@ -10,7 +10,7 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from persona.documents import Document, TextDocument, open_document
+from persona.documents import Document, PdfExportDocument, TextDocument, open_document
 from persona.edits import Edit
 from persona.engine import Analysis, AnonymizeResult, Leak, analyze, apply, verify
 from persona.restore import RestoreReport, placeholders_in, restore_segments
@@ -54,6 +54,9 @@ def mask_document(
         return MaskResult(result, verify({"text": rendered}, vault, accepted=accepted), list(document.warnings), rendered)
 
     document.write(staging, result.edits)
+    if isinstance(document, PdfExportDocument):
+        rendered = document.readback(staging)
+        return MaskResult(result, verify({"text": rendered}, vault, accepted=accepted), [])
     written = open_document(staging)
     leaks = verify({segment.id: segment.text for segment in written.segments}, vault, accepted=accepted)
     warnings = list(dict.fromkeys([*document.warnings, *written.warnings]))

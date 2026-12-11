@@ -75,6 +75,45 @@ def test_pdf_through_the_cli_gives_a_txt(tmp_path: Path, cli_env: Path) -> None:
     assert "Rossi" not in anon and "example.test" not in anon
 
 
+def test_experimental_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(tmp_path: Path, cli_env: Path) -> None:
+    pytest.importorskip("pymupdf")
+    path = make_pdf(tmp_path / "cv.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
+    out = tmp_path / "export.pdf"
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["init", "-p", "t"]).exit_code == 0
+    result = runner.invoke(cli.app, ["anonymize", str(path), "--pdf-output", "-p", "t", "-o", str(out)])
+    assert result.exit_code == 0, result.output
+    exported = open_document(out).segments[0].text
+    assert "[PERSONA_1]" in exported and "[EMAIL_1]" in exported
+    assert "Mario Rossi" not in exported and "example.test" not in exported
+
+    reply = tmp_path / "reply.txt"
+    reply.write_text("[PERSONA_1] scrive a [EMAIL_1].", encoding="utf-8")
+    restored = runner.invoke(cli.app, ["restore", str(reply), "--sent", str(out), "-p", "t"])
+    assert restored.exit_code == 0, restored.output
+    assert (tmp_path / "reply.restored.txt").read_text(encoding="utf-8") == "Mario Rossi scrive a mario.rossi@example.test."
+
+
+def test_experimental_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp_path: Path, cli_env: Path) -> None:
+    pytest.importorskip("pymupdf")
+    path = make_pdf(tmp_path / "source.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
+    original = path.read_bytes()
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["init", "-p", "t"]).exit_code == 0
+    result = runner.invoke(cli.app, ["anonymize", str(path), "--pdf-output", "-p", "t", "-o", str(path)])
+    assert result.exit_code == 1 and "different from the source PDF" in result.output
+    assert path.read_bytes() == original
+
+    scan = tmp_path / "scan.pdf"
+    blank = canvas.Canvas(str(scan))
+    blank.showPage()
+    blank.save()
+    output = tmp_path / "blocked.pdf"
+    blocked = runner.invoke(cli.app, ["anonymize", str(scan), "--pdf-output", "-p", "t", "-o", str(output)])
+    assert blocked.exit_code == 1 and "extractable text" in blocked.output
+    assert not output.exists()
+
+
 def _anonymize_cli(path: Path) -> CliRunner:
     runner = CliRunner()
     assert runner.invoke(cli.app, ["init", "-p", "enc"]).exit_code == 0

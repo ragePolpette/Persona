@@ -2,7 +2,7 @@
 
 Persona maschera i dati sensibili prima di condividere un documento e può ripristinare i valori usando il vault locale del progetto. L'app funziona sul dispositivo, con interfaccia browser locale e CLI.
 
-- File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. I PDF generano un TXT UTF-8.
+- File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. L'output PDF predefinito è un TXT UTF-8. Un extra abilita l'esportazione sperimentale in PDF.
 - Lo stesso progetto conserva le associazioni tra valori e segnaposto. Usa il documento effettivamente condiviso per limitare il ripristino ai suoi segnaposto e individuare quelli mancanti.
 - I vault esistenti si aprono con la stessa password e si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`.
 
@@ -33,6 +33,21 @@ python -m persona.desktop
 ```
 
 Per usare la CLI avvia `persona --help` o `persona.cmd --help` dalla portable.
+
+### Esportazione PDF sperimentale
+
+In un ambiente locale di sviluppo con Anon Core, installa l'extra e richiedi esplicitamente l'output PDF.
+
+```sh
+python -m pip install ".[pdf-export]"
+persona anonymize documento.pdf -p progetto --pdf-output
+```
+
+Dall'interfaccia locale, dopo aver scelto il PDF seleziona **PDF impaginato · sperimentale** come formato di uscita.
+
+Il motore mantiene le dimensioni e l'aspetto delle pagine compatibili. Rimuove i caratteri selezionati, disegna i segnaposto al loro posto e crea un nuovo PDF con pagine raster a 200 dpi e testo selezionabile. Link, metadati e allegati del sorgente vengono scartati. I segnaposto restano utilizzabili tramite il vault locale.
+
+Il prototipo è pensato per PDF nativi con testo orizzontale, anche con tabelle semplici. Blocca l'output se incontra elementi come scansioni, immagini, moduli, firme, annotazioni o sostituzioni che attraversano più righe o superano lo spazio disponibile. In questi casi resta disponibile l'estrazione in TXT, dove possibile. L'extra usa PyMuPDF, disponibile con licenza AGPLv3 o commerciale. La build portable standard usa il percorso TXT.
 
 Durante il mascheramento, Persona verifica il contenuto che può leggere e segnala gli elementi che richiedono un controllo manuale, come immagini, grafici e numeri salvati come celle numeriche in Excel. Rivedi il risultato prima di condividerlo.
 

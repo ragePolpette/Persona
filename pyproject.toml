@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 pdf = ["pdfminer.six==20260107"]
+pdf-export = ["pdfminer.six==20260107", "PyMuPDF>=1.26.6,<2"]
 dev = [
   "pytest>=8.3,<9.0",
   "pdfminer.six==20260107",

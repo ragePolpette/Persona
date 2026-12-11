@@ -32,13 +32,15 @@ class Document(Protocol):
     def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None: ...
 
 
-def open_document(path: Path | str) -> Document:
+def open_document(path: Path | str, *, pdf_output: bool = False) -> Document:
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix in TEXT_SUFFIXES:
         text, bom = _read_text_file(path)
         return TextDocument(path, text, output_suffix=path.suffix, bom=bom)
     if suffix == ".pdf":
+        if pdf_output:
+            return PdfExportDocument(path)
         text, warnings = _read_pdf(path)
         document = TextDocument(path, text, output_suffix=".txt")
         document.warnings = warnings
@@ -50,6 +52,41 @@ def open_document(path: Path | str) -> Document:
     raise InputError(
         f"Unsupported file type '{path.suffix}'. For now: {', '.join(SUPPORTED_SUFFIXES)} (.doc/.xls are not supported: save as .docx/.xlsx)."
     )
+
+
+class PdfExportDocument:
+    output_suffix = ".pdf"
+
+    def __init__(self, path: Path) -> None:
+        try:
+            from persona_pdf import PdfExportError, PdfSource
+        except ImportError as exc:
+            raise InputError('Experimental PDF export requires pip install ".[pdf-export]".') from exc
+        self.path = path
+        self.warnings: list[str] = []
+        try:
+            self._source = PdfSource(path.read_bytes())
+        except (OSError, PdfExportError) as exc:
+            raise InputError(f"Cannot prepare PDF export: {exc} Use the default TXT output for this file.") from exc
+        self.segments = [Segment(f"page:{index}", text) for index, text in enumerate(self._source.pages)]
+
+    def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None:
+        from persona_pdf import PdfExportError, Replacement
+
+        try:
+            out.write_bytes(self._source.render({
+                index: [Replacement(edit.start, edit.end, edit.text) for edit in edits.get(segment.id, ())]
+                for index, segment in enumerate(self.segments)
+            }))
+        except (OSError, PdfExportError) as exc:
+            raise InputError(f"Cannot complete PDF export: {exc} Use the default TXT output for this file.") from exc
+
+    def readback(self, path: Path) -> str:
+        # This writer always creates exactly one verified page image plus a new text layer.
+        text, warnings = _read_pdf(path, warn_about_images=False)
+        if warnings:
+            raise InputError("The PDF export failed independent text extraction. Use the default TXT output for this file.")
+        return text
 
 
 # --------------------------------------------------------------------------- text / PDF
@@ -114,7 +151,7 @@ def _read_text_file(path: Path) -> tuple[str, bool]:
         raise InputError(f"Cannot read {path}: {exc}") from exc
 
 
-def _read_pdf(path: Path) -> tuple[str, list[str]]:
+def _read_pdf(path: Path, *, warn_about_images: bool = True) -> tuple[str, list[str]]:
     try:
         from pdfminer.high_level import extract_pages
         from pdfminer.layout import LAParams, LTContainer, LTImage, LTItem, LTTextContainer
@@ -139,7 +176,7 @@ def _read_pdf(path: Path) -> tuple[str, list[str]]:
                 pages.append(text)
             else:
                 skipped_pages.append(number)
-            if any(isinstance(item, LTImage) for item in content):
+            if warn_about_images and any(isinstance(item, LTImage) for item in content):
                 image_pages.append(number)
     except Exception as exc:  # pdfminer raises several unrelated parser exceptions
         raise InputError(f"Cannot read PDF {path}: {exc}") from exc

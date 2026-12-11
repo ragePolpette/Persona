@@ -9,12 +9,13 @@ const mobile = matchMedia("(max-width: 720px)");
 const demo = window.personaDemo;
 const state = {
   mode: "mask", input: "text", file: null, review: null, extra: [],
-  result: null, last: null, busy: false, closed: false, formats: [],
+  result: null, last: null, busy: false, closed: false, formats: [], pdfOutput: false,
 };
 const limit = 20 * 1024 * 1024;
 const types = {
   txt: "text/plain;charset=utf-8",
   md: "text/markdown;charset=utf-8",
+  pdf: "application/pdf",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
@@ -95,6 +96,7 @@ function useProjects(data, selected = $("project").value) {
   $("project").value = data.projects.includes(selected) ? selected : "";
   $("vault-path").textContent = data.location;
   state.formats = data.formats;
+  state.pdfOutput = data.pdfOutput === true;
   const accept = state.formats.map(format => "." + format.toLowerCase()).join(",");
   $("input-file").accept = $("reference-file").accept = accept;
   updateFormats();
@@ -103,11 +105,17 @@ function useProjects(data, selected = $("project").value) {
 function updateFormats() {
   const extension = file => file.name.split(".").at(-1).toLowerCase();
   const file = state.input === "file" && state.file;
-  const output = !file || extension(file) === "pdf" ? "TXT" : extension(file).toUpperCase();
+  const isPdf = file && extension(file) === "pdf";
+  $("pdf-format").hidden = !(state.pdfOutput && isPdf && state.mode === "mask");
+  const output = !file || isPdf ? (wantsPdfOutput() ? "PDF" : "TXT") : extension(file).toUpperCase();
   const formats = state.formats.map(format => format === "PDF" ? "PDF con testo" : format).join(", ");
   $("formats").textContent = formats
     ? `File supportati · ${formats}. Risultato ${output}.`
     : `Risultato ${output}.`;
+}
+
+function wantsPdfOutput() {
+  return !$("pdf-format").hidden && $("pdf-output").value === "pdf";
 }
 
 function setMode(mode) {
@@ -144,6 +152,7 @@ function setInput(kind) {
 function clearSource() {
   state.file = null;
   $("input-file").value = "";
+  $("pdf-output").value = "txt";
   $("file-name").textContent = "Nessun file selezionato";
   $("remove").hidden = true;
 }
@@ -199,7 +208,7 @@ async function operationPayload() {
   const text = $("input-text").value;
   if (state.input === "text" && !text.trim()) throw new Error("Incolla il testo da elaborare.");
   const input = state.input === "file" ? await filePayload(state.file) : {text};
-  return {project, password, input};
+  return wantsPdfOutput() ? {project, password, input, pdfOutput: true} : {project, password, input};
 }
 
 function waiting(active, message = "") {
@@ -382,6 +391,7 @@ $("manual").addEventListener("keydown", event => {
 });
 $("choose").addEventListener("click", () => $("input-file").click());
 $("input-file").addEventListener("change", () => selectFile($("input-file").files[0]));
+$("pdf-output").addEventListener("change", () => { updateFormats(); showFeedback(""); });
 $("remove").addEventListener("click", () => { clearSource(); showFeedback(""); updateFormats(); });
 $("reference-file").addEventListener("change", () => {
   const reference = $("reference-file").files[0];
