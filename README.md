@@ -55,4 +55,8 @@ Su Windows portable, avvia `Attiva PDF sperimentale.cmd` e riapri Persona. L'att
 
 Durante il mascheramento, Persona verifica il contenuto che può leggere e segnala gli elementi che richiedono un controllo manuale, come immagini, grafici e numeri salvati come celle numeriche in Excel. Rivedi il risultato prima di condividerlo.
 
+## Benchmark
+
+Il benchmark misura revisione, mascheramento e ripristino locale di TXT, DOCX, XLSX e PDF impaginati da 1 e 8 pagine. [Come eseguirlo e leggere i risultati](benchmarks/README.md).
+
 [Note sul vault e l'architettura](docs/design.md) · [Avvio e confini HTTP](docs/local-and-http.md) · [Segnalazioni di sicurezza](SECURITY.md)

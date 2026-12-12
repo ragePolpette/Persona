@@ -1,0 +1,765 @@
+{
+  "environment": {
+    "utc": "2026-12-12T21:24:48+00:00",
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpus_reported": 9,
+    "python": "3.12.16",
+    "persona_version": "0.2.0",
+    "persona_git_commit": "81f70e1ccbb583750c3a568fb37e8b922f997384",
+    "core_engine_sha256": "0ce1315036d093c2658097b66eacddd70cb32736f75edfbbf99efda20271d923",
+    "packages": {
+      "persona-anon-core": "0.1.0",
+      "pymupdf": "1.28.2",
+      "pdfminer.six": "20260107",
+      "argon2-cffi": "25.1.0",
+      "argon2-cffi-bindings": "26.2.0",
+      "cryptography": "51.0.1",
+      "lxml": "6.2.1"
+    }
+  },
+  "iterations": 20,
+  "warmups": 2,
+  "vault_argon2id": {
+    "memory_kib": 65536,
+    "time_cost": 3,
+    "parallelism": 4
+  },
+  "cases": [
+    {
+      "file": "contatti.txt",
+      "shape": "20 righe",
+      "bytes": 1120,
+      "fixture_sha256": "92969fc3a38412621e66285fbae87eca30672ee6e7ec1c4a7f455107e5433151",
+      "expected_emails": 20,
+      "latency_ms": {
+        "review": {
+          "p50": 50.51,
+          "p95": 61.49
+        },
+        "mask": {
+          "p50": 52.76,
+          "p95": 60.78
+        },
+        "restore": {
+          "p50": 49.43,
+          "p95": 56.8
+        },
+        "total": {
+          "p50": 153.44,
+          "p95": 172.14
+        }
+      },
+      "samples_ms": [
+        {
+          "review": 51.699,
+          "mask": 54.36,
+          "restore": 50.677,
+          "total": 156.736
+        },
+        {
+          "review": 53.846,
+          "mask": 49.907,
+          "restore": 49.233,
+          "total": 152.986
+        },
+        {
+          "review": 50.439,
+          "mask": 53.183,
+          "restore": 68.488,
+          "total": 172.109
+        },
+        {
+          "review": 49.346,
+          "mask": 60.779,
+          "restore": 48.767,
+          "total": 158.893
+        },
+        {
+          "review": 58.62,
+          "mask": 63.731,
+          "restore": 55.94,
+          "total": 178.291
+        },
+        {
+          "review": 51.487,
+          "mask": 52.801,
+          "restore": 49.426,
+          "total": 153.714
+        },
+        {
+          "review": 50.026,
+          "mask": 52.988,
+          "restore": 49.329,
+          "total": 152.343
+        },
+        {
+          "review": 50.021,
+          "mask": 51.29,
+          "restore": 51.106,
+          "total": 152.416
+        },
+        {
+          "review": 50.236,
+          "mask": 49.583,
+          "restore": 49.784,
+          "total": 149.603
+        },
+        {
+          "review": 50.41,
+          "mask": 53.074,
+          "restore": 49.678,
+          "total": 153.162
+        },
+        {
+          "review": 49.405,
+          "mask": 58.428,
+          "restore": 48.933,
+          "total": 156.766
+        },
+        {
+          "review": 54.164,
+          "mask": 50.812,
+          "restore": 47.505,
+          "total": 152.48
+        },
+        {
+          "review": 50.292,
+          "mask": 51.943,
+          "restore": 51.712,
+          "total": 153.947
+        },
+        {
+          "review": 63.861,
+          "mask": 51.476,
+          "restore": 56.804,
+          "total": 172.14
+        },
+        {
+          "review": 50.583,
+          "mask": 52.719,
+          "restore": 48.683,
+          "total": 151.985
+        },
+        {
+          "review": 61.495,
+          "mask": 57.371,
+          "restore": 48.739,
+          "total": 167.605
+        },
+        {
+          "review": 51.679,
+          "mask": 51.013,
+          "restore": 49.441,
+          "total": 152.133
+        },
+        {
+          "review": 49.814,
+          "mask": 55.138,
+          "restore": 49.224,
+          "total": 154.176
+        },
+        {
+          "review": 49.58,
+          "mask": 50.795,
+          "restore": 51.072,
+          "total": 151.446
+        },
+        {
+          "review": 50.595,
+          "mask": 51.143,
+          "restore": 48.417,
+          "total": 150.155
+        }
+      ]
+    },
+    {
+      "file": "condizioni.docx",
+      "shape": "30 paragrafi + titolo",
+      "bytes": 36771,
+      "fixture_sha256": "d8504ed04549baa2bf65c8c4a4ebe6c212d220316c3cab6e1af8cf02ab5a4911",
+      "expected_emails": 30,
+      "latency_ms": {
+        "review": {
+          "p50": 53.54,
+          "p95": 76.76
+        },
+        "mask": {
+          "p50": 63.07,
+          "p95": 65.47
+        },
+        "restore": {
+          "p50": 58.18,
+          "p95": 79.99
+        },
+        "total": {
+          "p50": 175.1,
+          "p95": 201.01
+        }
+      },
+      "samples_ms": [
+        {
+          "review": 53.101,
+          "mask": 62.246,
+          "restore": 79.993,
+          "total": 195.34
+        },
+        {
+          "review": 77.497,
+          "mask": 84.746,
+          "restore": 74.834,
+          "total": 237.076
+        },
+        {
+          "review": 53.549,
+          "mask": 64.501,
+          "restore": 75.431,
+          "total": 193.481
+        },
+        {
+          "review": 69.893,
+          "mask": 64.233,
+          "restore": 58.125,
+          "total": 192.251
+        },
+        {
+          "review": 52.573,
+          "mask": 62.98,
+          "restore": 59.007,
+          "total": 174.56
+        },
+        {
+          "review": 53.808,
+          "mask": 62.208,
+          "restore": 57.149,
+          "total": 173.165
+        },
+        {
+          "review": 53.532,
+          "mask": 63.656,
+          "restore": 59.861,
+          "total": 177.049
+        },
+        {
+          "review": 52.955,
+          "mask": 63.967,
+          "restore": 57.796,
+          "total": 174.718
+        },
+        {
+          "review": 53.702,
+          "mask": 62.858,
+          "restore": 56.014,
+          "total": 172.574
+        },
+        {
+          "review": 55.744,
+          "mask": 65.248,
+          "restore": 80.016,
+          "total": 201.007
+        },
+        {
+          "review": 52.987,
+          "mask": 62.834,
+          "restore": 57.712,
+          "total": 173.533
+        },
+        {
+          "review": 51.373,
+          "mask": 62.134,
+          "restore": 58.244,
+          "total": 171.751
+        },
+        {
+          "review": 53.644,
+          "mask": 63.017,
+          "restore": 56.575,
+          "total": 173.236
+        },
+        {
+          "review": 52.517,
+          "mask": 63.125,
+          "restore": 59.831,
+          "total": 175.473
+        },
+        {
+          "review": 52.222,
+          "mask": 65.469,
+          "restore": 55.865,
+          "total": 173.555
+        },
+        {
+          "review": 65.761,
+          "mask": 65.263,
+          "restore": 58.326,
+          "total": 189.35
+        },
+        {
+          "review": 53.128,
+          "mask": 62.62,
+          "restore": 58.02,
+          "total": 173.769
+        },
+        {
+          "review": 52.267,
+          "mask": 62.951,
+          "restore": 56.739,
+          "total": 171.958
+        },
+        {
+          "review": 76.76,
+          "mask": 62.742,
+          "restore": 57.798,
+          "total": 197.3
+        },
+        {
+          "review": 53.677,
+          "mask": 64.58,
+          "restore": 60.721,
+          "total": 178.977
+        }
+      ]
+    },
+    {
+      "file": "contatti.xlsx",
+      "shape": "200 righe + intestazione",
+      "bytes": 8204,
+      "fixture_sha256": "cf3d227455c503a678de808663e6349a13843e54e188c6fd7c8dc368a3041bab",
+      "expected_emails": 200,
+      "latency_ms": {
+        "review": {
+          "p50": 79.39,
+          "p95": 86.0
+        },
+        "mask": {
+          "p50": 114.21,
+          "p95": 135.67
+        },
+        "restore": {
+          "p50": 64.18,
+          "p95": 69.7
+        },
+        "total": {
+          "p50": 261.96,
+          "p95": 288.66
+        }
+      },
+      "samples_ms": [
+        {
+          "review": 77.908,
+          "mask": 163.231,
+          "restore": 60.691,
+          "total": 301.83
+        },
+        {
+          "review": 77.625,
+          "mask": 105.9,
+          "restore": 62.164,
+          "total": 245.689
+        },
+        {
+          "review": 79.955,
+          "mask": 107.386,
+          "restore": 63.852,
+          "total": 251.192
+        },
+        {
+          "review": 85.996,
+          "mask": 114.898,
+          "restore": 70.296,
+          "total": 271.19
+        },
+        {
+          "review": 82.206,
+          "mask": 130.969,
+          "restore": 62.409,
+          "total": 275.584
+        },
+        {
+          "review": 78.675,
+          "mask": 107.728,
+          "restore": 64.281,
+          "total": 250.684
+        },
+        {
+          "review": 78.622,
+          "mask": 107.405,
+          "restore": 69.547,
+          "total": 255.574
+        },
+        {
+          "review": 79.331,
+          "mask": 127.577,
+          "restore": 62.909,
+          "total": 269.818
+        },
+        {
+          "review": 78.701,
+          "mask": 121.004,
+          "restore": 64.217,
+          "total": 263.922
+        },
+        {
+          "review": 103.002,
+          "mask": 120.989,
+          "restore": 64.672,
+          "total": 288.663
+        },
+        {
+          "review": 79.509,
+          "mask": 107.578,
+          "restore": 64.145,
+          "total": 251.232
+        },
+        {
+          "review": 82.81,
+          "mask": 131.205,
+          "restore": 69.077,
+          "total": 283.092
+        },
+        {
+          "review": 79.45,
+          "mask": 135.668,
+          "restore": 69.699,
+          "total": 284.817
+        },
+        {
+          "review": 80.348,
+          "mask": 103.312,
+          "restore": 62.952,
+          "total": 246.612
+        },
+        {
+          "review": 79.088,
+          "mask": 106.077,
+          "restore": 63.053,
+          "total": 248.217
+        },
+        {
+          "review": 80.478,
+          "mask": 125.348,
+          "restore": 68.185,
+          "total": 274.011
+        },
+        {
+          "review": 78.921,
+          "mask": 117.345,
+          "restore": 66.43,
+          "total": 262.695
+        },
+        {
+          "review": 79.049,
+          "mask": 108.905,
+          "restore": 63.185,
+          "total": 251.139
+        },
+        {
+          "review": 79.098,
+          "mask": 110.015,
+          "restore": 62.395,
+          "total": 251.507
+        },
+        {
+          "review": 81.557,
+          "mask": 113.513,
+          "restore": 66.153,
+          "total": 261.223
+        }
+      ]
+    },
+    {
+      "file": "preventivo-01.pdf",
+      "shape": "1 pag.",
+      "bytes": 3708,
+      "fixture_sha256": "66a1772b1ceb41bd3b44eaf1bd4bd676c10ff6d79d6eeb5c9aeb4d4845771afa",
+      "expected_emails": 8,
+      "latency_ms": {
+        "review": {
+          "p50": 70.63,
+          "p95": 87.13
+        },
+        "mask": {
+          "p50": 347.29,
+          "p95": 397.05
+        },
+        "restore": {
+          "p50": 334.3,
+          "p95": 372.51
+        },
+        "total": {
+          "p50": 756.4,
+          "p95": 822.28
+        }
+      },
+      "samples_ms": [
+        {
+          "review": 53.531,
+          "mask": 332.14,
+          "restore": 331.456,
+          "total": 717.127
+        },
+        {
+          "review": 66.072,
+          "mask": 367.149,
+          "restore": 318.299,
+          "total": 751.521
+        },
+        {
+          "review": 63.522,
+          "mask": 328.437,
+          "restore": 326.422,
+          "total": 718.382
+        },
+        {
+          "review": 71.731,
+          "mask": 335.985,
+          "restore": 337.137,
+          "total": 744.853
+        },
+        {
+          "review": 69.925,
+          "mask": 331.065,
+          "restore": 317.472,
+          "total": 718.463
+        },
+        {
+          "review": 60.278,
+          "mask": 354.587,
+          "restore": 348.138,
+          "total": 763.003
+        },
+        {
+          "review": 73.444,
+          "mask": 397.05,
+          "restore": 339.338,
+          "total": 809.833
+        },
+        {
+          "review": 59.379,
+          "mask": 360.633,
+          "restore": 327.679,
+          "total": 747.691
+        },
+        {
+          "review": 74.098,
+          "mask": 347.639,
+          "restore": 372.507,
+          "total": 794.244
+        },
+        {
+          "review": 85.851,
+          "mask": 346.932,
+          "restore": 322.621,
+          "total": 755.404
+        },
+        {
+          "review": 78.51,
+          "mask": 359.643,
+          "restore": 331.239,
+          "total": 769.393
+        },
+        {
+          "review": 97.336,
+          "mask": 374.856,
+          "restore": 380.023,
+          "total": 852.215
+        },
+        {
+          "review": 87.135,
+          "mask": 397.82,
+          "restore": 337.321,
+          "total": 822.275
+        },
+        {
+          "review": 53.162,
+          "mask": 378.656,
+          "restore": 350.034,
+          "total": 781.853
+        },
+        {
+          "review": 56.68,
+          "mask": 341.153,
+          "restore": 359.572,
+          "total": 757.404
+        },
+        {
+          "review": 77.991,
+          "mask": 337.283,
+          "restore": 345.092,
+          "total": 760.366
+        },
+        {
+          "review": 75.316,
+          "mask": 333.391,
+          "restore": 329.799,
+          "total": 738.506
+        },
+        {
+          "review": 54.824,
+          "mask": 334.902,
+          "restore": 322.513,
+          "total": 712.238
+        },
+        {
+          "review": 54.765,
+          "mask": 377.215,
+          "restore": 347.829,
+          "total": 779.809
+        },
+        {
+          "review": 71.345,
+          "mask": 330.151,
+          "restore": 314.56,
+          "total": 716.056
+        }
+      ]
+    },
+    {
+      "file": "preventivo-08.pdf",
+      "shape": "8 pag.",
+      "bytes": 27094,
+      "fixture_sha256": "be9afc3109cd30972fc5a5c7d25e08bb7a8e4993aecd7490ccf85a5dfcc1a251",
+      "expected_emails": 64,
+      "latency_ms": {
+        "review": {
+          "p50": 106.71,
+          "p95": 140.72
+        },
+        "mask": {
+          "p50": 2272.31,
+          "p95": 2375.83
+        },
+        "restore": {
+          "p50": 1885.38,
+          "p95": 2017.64
+        },
+        "total": {
+          "p50": 4292.07,
+          "p95": 4375.36
+        }
+      },
+      "samples_ms": [
+        {
+          "review": 112.578,
+          "mask": 2284.884,
+          "restore": 1880.565,
+          "total": 4278.026
+        },
+        {
+          "review": 93.07,
+          "mask": 2280.391,
+          "restore": 1915.078,
+          "total": 4288.539
+        },
+        {
+          "review": 107.32,
+          "mask": 2375.829,
+          "restore": 1865.117,
+          "total": 4348.266
+        },
+        {
+          "review": 93.006,
+          "mask": 2352.681,
+          "restore": 1871.798,
+          "total": 4317.484
+        },
+        {
+          "review": 96.513,
+          "mask": 2362.146,
+          "restore": 1874.667,
+          "total": 4333.325
+        },
+        {
+          "review": 98.058,
+          "mask": 2224.02,
+          "restore": 1890.192,
+          "total": 4212.27
+        },
+        {
+          "review": 76.276,
+          "mask": 2180.825,
+          "restore": 1969.032,
+          "total": 4226.133
+        },
+        {
+          "review": 140.724,
+          "mask": 2272.224,
+          "restore": 1861.561,
+          "total": 4274.509
+        },
+        {
+          "review": 106.092,
+          "mask": 2198.78,
+          "restore": 1845.717,
+          "total": 4150.589
+        },
+        {
+          "review": 120.912,
+          "mask": 2213.215,
+          "restore": 1853.707,
+          "total": 4187.834
+        },
+        {
+          "review": 123.256,
+          "mask": 2392.127,
+          "restore": 1824.241,
+          "total": 4339.623
+        },
+        {
+          "review": 122.827,
+          "mask": 2226.582,
+          "restore": 1804.037,
+          "total": 4153.445
+        },
+        {
+          "review": 107.325,
+          "mask": 2187.332,
+          "restore": 2017.636,
+          "total": 4312.293
+        },
+        {
+          "review": 127.022,
+          "mask": 2222.102,
+          "restore": 1907.41,
+          "total": 4256.534
+        },
+        {
+          "review": 113.697,
+          "mask": 2272.404,
+          "restore": 1989.255,
+          "total": 4375.357
+        },
+        {
+          "review": 102.53,
+          "mask": 2345.838,
+          "restore": 1904.327,
+          "total": 4352.695
+        },
+        {
+          "review": 99.25,
+          "mask": 2364.553,
+          "restore": 1896.348,
+          "total": 4360.151
+        },
+        {
+          "review": 95.126,
+          "mask": 2300.335,
+          "restore": 2061.683,
+          "total": 4457.144
+        },
+        {
+          "review": 163.397,
+          "mask": 2272.122,
+          "restore": 1860.082,
+          "total": 4295.601
+        },
+        {
+          "review": 89.964,
+          "mask": 2169.808,
+          "restore": 1913.858,
+          "total": 4173.629
+        }
+      ]
+    }
+  ]
+}
