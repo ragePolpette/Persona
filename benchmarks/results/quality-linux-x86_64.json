@@ -1,0 +1,734 @@
+{
+  "environment": {
+    "utc": "2026-12-12T23:55:25+00:00",
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpus_reported": 9,
+    "python": "3.12.16",
+    "persona_version": "0.2.0",
+    "persona_git_commit": "81f70e1ccbb583750c3a568fb37e8b922f997384",
+    "core_engine_sha256": "0ce1315036d093c2658097b66eacddd70cb32736f75edfbbf99efda20271d923",
+    "packages": {
+      "persona-anon-core": "0.1.0",
+      "pymupdf": "1.28.2",
+      "pdfminer.six": "20260107",
+      "argon2-cffi": "25.1.0",
+      "argon2-cffi-bindings": "26.2.0",
+      "cryptography": "51.0.1",
+      "lxml": "6.2.1"
+    }
+  },
+  "vault_argon2id": {
+    "memory_kib": 65536,
+    "time_cost": 3,
+    "parallelism": 4
+  },
+  "quality": {
+    "corpus_sha256": "4c2d4b7185c81be3abd54fb4bec50f2675f4d110c402c83514960cc05720fc40",
+    "detection": {
+      "overall": {
+        "tp": 47,
+        "fn": 3,
+        "fp": 10,
+        "precision": 0.8246,
+        "recall": 0.94,
+        "f1": 0.8785
+      },
+      "by_kind": {
+        "ALTRO": {
+          "tp": 1,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "AZIENDA": {
+          "tp": 3,
+          "fn": 2,
+          "fp": 7,
+          "precision": 0.3,
+          "recall": 0.6,
+          "f1": 0.4
+        },
+        "CF": {
+          "tp": 1,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "EMAIL": {
+          "tp": 12,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "IBAN": {
+          "tp": 3,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "INDIRIZZO": {
+          "tp": 5,
+          "fn": 0,
+          "fp": 2,
+          "precision": 0.7143,
+          "recall": 1.0,
+          "f1": 0.8333
+        },
+        "PERSONA": {
+          "tp": 12,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.9231,
+          "f1": 0.96
+        },
+        "PIVA": {
+          "tp": 3,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "TELEFONO": {
+          "tp": 6,
+          "fn": 0,
+          "fp": 1,
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231
+        },
+        "URL": {
+          "tp": 1,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "workflow": {
+      "documents": 13,
+      "masked_outputs": 13,
+      "annotated_occurrences_in_outputs": 50,
+      "intact_residual_occurrences": 1,
+      "incomplete_or_wrong_kind_occurrences": 3,
+      "control_occurrences_in_outputs": 28,
+      "control_occurrences_preserved": 27,
+      "field_labels_in_outputs": 76,
+      "field_labels_preserved": 69,
+      "exact_text_round_trips": 13
+    },
+    "cases": [
+      {
+        "id": "contatti-italiani",
+        "format": "txt",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 5,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 7,
+          "labels": 7
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "giulia.marchetti@example.test",
+            "count": 2
+          },
+          {
+            "kind": "INDIRIZZO",
+            "value": "Via delle Nebulose 37",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Giulia Marchetti",
+            "count": 1
+          },
+          {
+            "kind": "TELEFONO",
+            "value": "+39 06 0000 0101",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      },
+      {
+        "id": "contratto-fornitura",
+        "format": "txt",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [
+            {
+              "kind": "AZIENDA",
+              "value": "Officina delle Orbite S.r.l.",
+              "count": 1
+            }
+          ],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "elisa@example.test",
+            "count": 1
+          },
+          {
+            "kind": "IBAN",
+            "value": "IT78X0000000000000000000000",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Elisa Moretti",
+            "count": 1
+          }
+        ],
+        "missed": [
+          {
+            "kind": "AZIENDA",
+            "value": "Officina delle Orbite S.r.l.",
+            "count": 1
+          }
+        ],
+        "unexpected": [
+          {
+            "kind": "AZIENDA",
+            "value": "Orbite S.r.l.",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "anagrafica-mista",
+        "format": "txt",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "CF",
+            "value": "LNNNDA85T50Z000Y",
+            "count": 1
+          },
+          {
+            "kind": "EMAIL",
+            "value": "ricezione@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Nadia De Santis",
+            "count": 1
+          },
+          {
+            "kind": "PIVA",
+            "value": "12345678903",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      },
+      {
+        "id": "contatti-internazionali",
+        "format": "txt",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [
+            {
+              "kind": "PERSONA",
+              "value": "Amélie Dubois",
+              "count": 1
+            }
+          ],
+          "incomplete_or_wrong_kind": [
+            {
+              "kind": "PERSONA",
+              "value": "Amélie Dubois",
+              "count": 1
+            }
+          ],
+          "annotated_occurrences": 4,
+          "controls_preserved": 1,
+          "controls": 1,
+          "labels_preserved": 5,
+          "labels": 5
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "support.desk+case@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Charlotte O'Neill",
+            "count": 1
+          },
+          {
+            "kind": "TELEFONO",
+            "value": "+1 202 555 0134",
+            "count": 1
+          }
+        ],
+        "missed": [
+          {
+            "kind": "PERSONA",
+            "value": "Amélie Dubois",
+            "count": 1
+          }
+        ],
+        "unexpected": []
+      },
+      {
+        "id": "codici-operativi",
+        "format": "txt",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 0,
+          "controls_preserved": 5,
+          "controls": 6,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [],
+        "missed": [],
+        "unexpected": [
+          {
+            "kind": "TELEFONO",
+            "value": "00123456789",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "ticket-markdown",
+        "format": "md",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "martina.rosie@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Martina Rosiè",
+            "count": 1
+          },
+          {
+            "kind": "TELEFONO",
+            "value": "+39 02 0000 0104",
+            "count": 1
+          },
+          {
+            "kind": "URL",
+            "value": "https://profili.example.test/martina-rosie",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      },
+      {
+        "id": "offerta-word",
+        "format": "docx",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [
+            {
+              "kind": "AZIENDA",
+              "value": "Laboratorio delle Comete S.p.A.",
+              "count": 1
+            }
+          ],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "luca.deangelis@example.test",
+            "count": 1
+          },
+          {
+            "kind": "INDIRIZZO",
+            "value": "Viale delle Meteore 19",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Luca De Angelis",
+            "count": 1
+          }
+        ],
+        "missed": [
+          {
+            "kind": "AZIENDA",
+            "value": "Laboratorio delle Comete S.p.A.",
+            "count": 1
+          }
+        ],
+        "unexpected": [
+          {
+            "kind": "AZIENDA",
+            "value": "Comete S.p.A.",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "verbale-word",
+        "format": "docx",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "verbali@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Ilaria Ventura",
+            "count": 2
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Élodie Bernard",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      },
+      {
+        "id": "anagrafica-excel",
+        "format": "xlsx",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 1,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "erika.lombardi@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Erika Lombardi",
+            "count": 1
+          },
+          {
+            "kind": "PIVA",
+            "value": "12345678903",
+            "count": 1
+          },
+          {
+            "kind": "TELEFONO",
+            "value": "+39 06 0000 0202",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": [
+          {
+            "kind": "AZIENDA",
+            "value": "Email primaria",
+            "count": 1
+          },
+          {
+            "kind": "AZIENDA",
+            "value": "Partita IVA",
+            "count": 1
+          },
+          {
+            "kind": "AZIENDA",
+            "value": "Quantita",
+            "count": 1
+          },
+          {
+            "kind": "AZIENDA",
+            "value": "Rif. magazzino",
+            "count": 1
+          },
+          {
+            "kind": "AZIENDA",
+            "value": "Telefono",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "pagamenti-excel",
+        "format": "xlsx",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 4,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "AZIENDA",
+            "value": "Studio dei Satelliti S.r.l.",
+            "count": 1
+          },
+          {
+            "kind": "EMAIL",
+            "value": "contabilita+esempio@example.test",
+            "count": 1
+          },
+          {
+            "kind": "IBAN",
+            "value": "IT40X0000000000000000000005",
+            "count": 1
+          },
+          {
+            "kind": "INDIRIZZO",
+            "value": "Piazza degli Asteroidi 22",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": [
+          {
+            "kind": "INDIRIZZO",
+            "value": "Importo",
+            "count": 1
+          },
+          {
+            "kind": "INDIRIZZO",
+            "value": "Rif. fattura",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "preventivo-pdf",
+        "format": "pdf",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 4,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 6,
+          "labels": 6
+        },
+        "matched": [
+          {
+            "kind": "AZIENDA",
+            "value": "Osservatorio Prismi S.r.l.",
+            "count": 1
+          },
+          {
+            "kind": "EMAIL",
+            "value": "marco.venturi@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Marco Venturi",
+            "count": 1
+          },
+          {
+            "kind": "TELEFONO",
+            "value": "+39 06 0000 0106",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      },
+      {
+        "id": "fattura-pdf",
+        "format": "pdf",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 6,
+          "controls_preserved": 1,
+          "controls": 1,
+          "labels_preserved": 5,
+          "labels": 5
+        },
+        "matched": [
+          {
+            "kind": "ALTRO",
+            "value": "ZX11YY2",
+            "count": 1
+          },
+          {
+            "kind": "AZIENDA",
+            "value": "Deposito Lunare",
+            "count": 1
+          },
+          {
+            "kind": "IBAN",
+            "value": "IT78X0000000000000000000000",
+            "count": 1
+          },
+          {
+            "kind": "INDIRIZZO",
+            "value": "00100 Citta Esempio",
+            "count": 1
+          },
+          {
+            "kind": "INDIRIZZO",
+            "value": "Via delle Galassie 109",
+            "count": 1
+          },
+          {
+            "kind": "PIVA",
+            "value": "12345678903",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      },
+      {
+        "id": "presa-in-carico-pdf",
+        "format": "pdf",
+        "status": "ok",
+        "round_trip": true,
+        "warnings": [],
+        "output": {
+          "residual": [],
+          "incomplete_or_wrong_kind": [],
+          "annotated_occurrences": 3,
+          "controls_preserved": 2,
+          "controls": 2,
+          "labels_preserved": 5,
+          "labels": 5
+        },
+        "matched": [
+          {
+            "kind": "EMAIL",
+            "value": "nora.rossi@example.test",
+            "count": 1
+          },
+          {
+            "kind": "PERSONA",
+            "value": "Nora Rossi",
+            "count": 1
+          },
+          {
+            "kind": "TELEFONO",
+            "value": "+1 202 555 0141",
+            "count": 1
+          }
+        ],
+        "missed": [],
+        "unexpected": []
+      }
+    ],
+    "policies": [
+      {
+        "id": "scansione-pdf",
+        "format": "pdf",
+        "policy": "reject_scan",
+        "passed": true,
+        "observed": "Cannot prepare PDF export: Page 1: Scans, large images, or images overlapping text require manual review. Choose TXT output for this file."
+      },
+      {
+        "id": "identificativo-numerico-excel",
+        "format": "xlsx",
+        "policy": "warn_numeric",
+        "passed": true,
+        "observed": [
+          "1 numeric cell(s) hold 9-12 digit numbers (phone, P.IVA or tax code stored as numbers?) and are NOT anonymized, e.g. sheet 1!B2. Check them by hand."
+        ]
+      }
+    ]
+  }
+}

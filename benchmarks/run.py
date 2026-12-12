@@ -1,9 +1,8 @@
-"""Time Persona's local review, masking and restoration on synthetic documents."""
+"""Benchmark the speed and quality of Persona's local desktop workflow."""
 
 from __future__ import annotations
 
 import argparse
-import base64
 import contextlib
 import hashlib
 import json
@@ -12,6 +11,7 @@ import os
 import platform
 import statistics
 import subprocess
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -23,10 +23,14 @@ from time import perf_counter_ns
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
-STAGES = ("review", "mask", "restore", "total")
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path(__file__).resolve().with_name("data")
-PDF_EDIT = "Nota aggiunta dopo la mascheratura."
+# Embedded CPython on Windows uses a fixed search path from python313._pth.
+if str(ROOT / "benchmarks") not in sys.path:
+    sys.path.insert(0, str(ROOT / "benchmarks"))
+
+from files import DATA, PDF_EDIT, edit_pdf, input_file, output_bytes  # noqa: E402
+
+STAGES = ("review", "mask", "restore", "total")
 
 
 @dataclass(frozen=True)
@@ -46,18 +50,6 @@ FIXTURES = (
 )
 
 
-def input_file(name: str, data: bytes) -> dict:
-    return {"name": name, "data": base64.b64encode(data).decode("ascii")}
-
-
-def output_bytes(result: dict, suffix: str) -> bytes:
-    if result.get("blocked") or Path(result["name"]).suffix != suffix:
-        raise ValueError(f"Persona did not produce the expected {suffix} output.")
-    if "data" in result:
-        return base64.b64decode(result["data"])
-    return result["text"].encode("utf-8")
-
-
 def inspect_document(suffix: str, data: bytes, pages: int) -> str:
     if suffix == ".txt":
         return data.decode("utf-8")
@@ -73,14 +65,6 @@ def inspect_document(suffix: str, data: bytes, pages: int) -> str:
         if len(document) != pages:
             raise ValueError(f"Expected {pages} pages, got {len(document)}.")
         return "\n".join(page.get_text() for page in document)
-
-
-def edit_pdf(data: bytes, note: str) -> bytes:
-    import pymupdf
-
-    with pymupdf.open(stream=data, filetype="pdf") as document:
-        document[0].insert_text((48, 420), note, fontsize=11)
-        return document.tobytes(deflate=True)
 
 
 def time_call(operation: Callable[[dict], dict], payload: dict) -> tuple[dict, float]:
@@ -202,6 +186,8 @@ def print_table(results: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=("all", "speed", "quality"), default="all",
+                        help="Benchmark to run (default: all).")
     parser.add_argument("--iterations", type=int, default=20, help="Timed round trips per case (default: 20).")
     parser.add_argument("--warmups", type=int, default=2, help="Untimed round trips per case (default: 2).")
     parser.add_argument("--json", type=Path, help="Write metadata and raw samples to this file.")
@@ -217,29 +203,36 @@ def main() -> None:
     except ImportError as exc:
         parser.exit(2, f"{exc}\nSee benchmarks/README.md for the compiled core and benchmark dependencies.\n")
 
-    results = []
-    metadata = environment()
-    for fixture in FIXTURES:
-        with TemporaryDirectory(prefix="persona-benchmark-") as directory:
-            app = LocalPersona(Path(directory))
-            try:
-                results.append(run_case(app, fixture, args.iterations, args.warmups))
-            except ValueError as exc:
-                parser.exit(1, f"{fixture.name}: {exc}\n")
-
-    print_table(results)
-    if args.json:
-        report = {
-            "environment": metadata,
+    report = {
+        "environment": environment(),
+        "vault_argon2id": {
+            "memory_kib": DEFAULT_PARAMS.memory_cost_kib,
+            "time_cost": DEFAULT_PARAMS.time_cost,
+            "parallelism": DEFAULT_PARAMS.parallelism,
+        },
+    }
+    if args.suite != "quality":
+        results = []
+        for fixture in FIXTURES:
+            with TemporaryDirectory(prefix="persona-benchmark-") as directory:
+                try:
+                    results.append(run_case(LocalPersona(Path(directory)), fixture, args.iterations, args.warmups))
+                except ValueError as exc:
+                    parser.exit(1, f"{fixture.name}: {exc}\n")
+        print_table(results)
+        report |= {
             "iterations": args.iterations,
             "warmups": args.warmups,
-            "vault_argon2id": {
-                "memory_kib": DEFAULT_PARAMS.memory_cost_kib,
-                "time_cost": DEFAULT_PARAMS.time_cost,
-                "parallelism": DEFAULT_PARAMS.parallelism,
-            },
             "cases": results,
         }
+    if args.suite != "speed":
+        from quality import print_quality, run_quality
+
+        report["quality"] = run_quality()
+        if args.suite == "all":
+            print()
+        print_quality(report["quality"])
+    if args.json:
         args.json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
