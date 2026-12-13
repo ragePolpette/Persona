@@ -71,7 +71,7 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
         with ZipFile(runtime_archive(cache)) as distribution:
             distribution.extractall(runtime)
         (runtime / "python313._pth").write_text(
-            "python313.zip\n.\n../app\n../app/site-packages\n../app/pdf-dependencies\n", encoding="ascii"
+            "python313.zip\n.\n../app\n../app/site-packages\n", encoding="ascii"
         )
 
         app = staging / "app"
@@ -103,10 +103,6 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
         )
         (staging / "persona.cmd").write_bytes(
             b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B -m persona.cli %*\r\n'
-        )
-        (staging / "Attiva PDF sperimentale.cmd").write_bytes(
-            b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B "%~dp0app\\enable_pdf.py"\r\n'
-            b'set "result=%ERRORLEVEL%"\r\npause\r\nexit /b %result%\r\n'
         )
         destination.mkdir(parents=True, exist_ok=True)
         output = destination / "Persona-Windows-x64.zip"
