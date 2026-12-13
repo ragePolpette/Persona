@@ -65,6 +65,25 @@ def test_blocked_mask_leaves_the_vault_unchanged(tmp_path, monkeypatch):
     assert vault_file.read_bytes() == before
 
 
+def test_mask_rejects_written_file_that_loses_an_approved_placeholder(tmp_path, monkeypatch):
+    app = LocalPersona(tmp_path)
+    access = {"project": "demo", "password": "test"}
+    app.create(access)
+    vault_file = tmp_path / "demo.vault"
+    before = vault_file.read_bytes()
+    draft = access | {"input": {"text": "Scrivere a contatto@example.test."}}
+    review = app.review(draft)
+
+    def drop_edited_content(self, output, edits):
+        output.write_text("Testo rimasto.", encoding="utf-8")
+
+    monkeypatch.setattr(workflows.TextDocument, "write", drop_edited_content)
+    assert app.mask(draft | {"review": review["review"]}) == {
+        "blocked": True, "leaks": ["[EMAIL_1]"], "warnings": [],
+    }
+    assert vault_file.read_bytes() == before
+
+
 def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast_kdf):
     pdf = pytest.importorskip("pymupdf")
     with pdf.open() as original:
