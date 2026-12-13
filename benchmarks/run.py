@@ -194,11 +194,18 @@ def main() -> None:
     parser.add_argument("--warmups", type=int, default=2, help="Untimed round trips per case (default: 2).")
     parser.add_argument("--quality-corpus", type=Path, help="Run quality against a different annotated JSON corpus.")
     parser.add_argument("--json", type=Path, help="Write metadata and raw samples to this file.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Fail unless quality is exactly 100%% and the core build is in benchmarks/core-compat.json.",
+    )
     args = parser.parse_args()
     if args.iterations < 1 or args.warmups < 0:
         parser.error("--iterations must be positive and --warmups must be non-negative.")
     if args.suite == "quality" and args.case:
         parser.error("--case selects speed fixtures. Use --quality-corpus for the quality suite.")
+    if args.check and args.suite == "speed":
+        parser.error("--check applies to the quality suite, not to speed alone.")
 
     try:
         import pymupdf  # noqa: F401 - early dependency check for the packaged app
@@ -241,6 +248,13 @@ def main() -> None:
         print_quality(report["quality"])
     if args.json:
         args.json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.check:
+        from gate import core_compat_failures, quality_failures
+
+        failures = quality_failures(report["quality"]) + core_compat_failures(report["environment"])
+        if failures:
+            parser.exit(1, "Quality gate failed:\n" + "\n".join(f"- {failure}" for failure in failures) + "\n")
+        print("\nQuality gate passed: 100% on the measured corpus with an approved core build.")
 
 
 if __name__ == "__main__":
