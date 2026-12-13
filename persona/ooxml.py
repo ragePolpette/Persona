@@ -280,6 +280,53 @@ class OoxmlPackage:
         if any(name.endswith(".bin") and "vbaProject" in name for name in self._names):
             self.warnings.append("This file contains macros (VBA): they are NOT inspected or anonymized.")
 
+    def require_passive_restore(self) -> None:
+        """Reject Office parts that may use restored values as active content."""
+        active_parts = (
+            "/activex/", "/embeddings/", "/externallinks/", "/querytables/",
+            "/connections.xml", "/vbaproject", "/ctrlprops/", "customui/",
+        )
+        if any(marker in name.lower() for name in self._names for marker in active_parts):
+            raise InputError("Ripristino Office bloccato: salva una copia senza macro, oggetti o connessioni esterne.")
+
+        blocked_tags = {
+            # Word fields and data bindings can execute or retrieve data on open/update.
+            "instrText", "fldSimple", "fldChar", "dataBinding", "altChunk", "object", "control",
+            # Spreadsheet formulas and related metadata can refer to restored values in other cells.
+            "f", "formula", "formula1", "formula2", "definedName", "calculatedColumnFormula", "totalsRowFormula",
+            "AlternateContent",
+        }
+        try:
+            with zipfile.ZipFile(self.path) as archive:
+                total = 0
+                for item in archive.infolist():
+                    if not item.filename.lower().endswith((".xml", ".rels")):
+                        continue
+                    total += item.file_size
+                    if total > MAX_PART_BYTES:
+                        raise InputError("Ripristino Office bloccato: contenuto XML troppo grande da verificare.")
+                    part = parse_xml(archive.read(item), item.filename)
+                    for element in part.iter():
+                        if not isinstance(element.tag, str):
+                            continue
+                        name = etree.QName(element).localname
+                        content_type = element.get("ContentType", "").lower()
+                        if any(marker in content_type for marker in ("macroenabled", "vbaproject", "activex", "oleobject")):
+                            raise InputError("Ripristino Office bloccato: salva una copia senza macro o oggetti attivi.")
+                        if name == "Relationship":
+                            target = element.get("Target", "")
+                            relationship_type = element.get("Type", "").lower()
+                            if relationship_type.endswith(("/oleobject", "/activexcontrol", "/vbaproject", "/externallink")):
+                                raise InputError("Ripristino Office bloccato: salva una copia senza oggetti o riferimenti attivi.")
+                            if element.get("TargetMode", "").casefold() == "external" or re.match(
+                                r"^(?:[a-z][a-z0-9+.-]*:|[/\\]{2})", target.strip(), re.IGNORECASE,
+                            ):
+                                raise InputError("Ripristino Office bloccato: salva una copia senza collegamenti esterni.")
+                        if name in blocked_tags:
+                            raise InputError("Ripristino Office bloccato: salva una copia con soli valori e testo, senza formule o campi attivi.")
+        except (OSError, etree.XMLSyntaxError, zipfile.BadZipFile) as exc:
+            raise InputError("Il contenuto del documento Office non è verificabile per il ripristino.") from exc
+
     # -- writing ---------------------------------------------------------------------
 
     def write(self, out: Path, edits: Mapping[str, Sequence[Edit]]) -> None:

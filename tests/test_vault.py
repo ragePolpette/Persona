@@ -125,7 +125,7 @@ def test_creating_a_vault_with_out_of_range_parameters_is_refused(tmp_path) -> N
 
 def test_new_vaults_bind_version_and_kdf_parameters_as_associated_data(vault: Vault) -> None:
     envelope = json.loads(vault.path.read_text())
-    assert envelope["version"] == 2
+    assert envelope["version"] == 3
     key = vault_module._derive_key("pw", base64.b64decode(envelope["kdf"]["salt"]), FAST_KDF)
     nonce, ciphertext = base64.b64decode(envelope["nonce"]), base64.b64decode(envelope["ciphertext"])
     with pytest.raises(InvalidTag):
@@ -157,7 +157,7 @@ def test_version_1_vaults_still_open_and_are_upgraded_on_save(tmp_path) -> None:
     old = Vault.open(path, "pw")
     assert old.lookup("PERSONA", 1).value == "Mario Rossi"
     old.save()
-    assert json.loads(path.read_text())["version"] == 2
+    assert json.loads(path.read_text())["version"] == 3
     assert Vault.open(path, "pw").lookup("PERSONA", 1).value == "Mario Rossi"
     assert json.loads(old.backup_paths()[0].read_text())["version"] == 1  # the original file is kept
 
@@ -170,9 +170,9 @@ def test_saving_keeps_rotating_backups_of_the_previous_file(vault: Vault) -> Non
         vault.save()
     assert [p.exists() for p in (newest, middle, oldest)] == [True, True, True]
     assert not oldest.with_name(f"{vault.path.name}.bak.3").exists()
-    assert Vault.open(newest, "pw").lookup("PERSONA", 4).value == "Persona 4"
-    assert Vault.open(newest, "pw").lookup("PERSONA", 5) is None
-    assert Vault.open(oldest, "pw").lookup("PERSONA", 3) is None
+    assert Vault.open_backup(newest, "pw").lookup("PERSONA", 4).value == "Persona 4"
+    assert Vault.open_backup(newest, "pw").lookup("PERSONA", 5) is None
+    assert Vault.open_backup(oldest, "pw").lookup("PERSONA", 3) is None
     if sys.platform != "win32":
         assert newest.stat().st_mode & 0o077 == 0
 
@@ -186,6 +186,50 @@ def test_rekey_changes_the_password_keeps_the_data_and_drops_old_backups(vault: 
     with pytest.raises(WrongPasswordError):
         Vault.open(vault.path, "pw")
     assert Vault.open(vault.path, "new-pw").lookup("PERSONA", 1).value == "Mario Rossi"
+
+
+def test_older_vault_revision_is_rejected_and_backup_recovers_to_a_new_vault(vault: Vault, tmp_path) -> None:
+    vault.placeholder_for("PERSONA", "Nome sintetico")
+    vault.save()
+    vault.placeholder_for("EMAIL", "contatto@example.test")
+    vault.save()
+    backup = vault.backup_paths()[0]
+    original = vault.path.read_bytes()
+    vault.path.write_bytes(backup.read_bytes())
+    with pytest.raises(VaultError, match="revision mismatch"):
+        Vault.open(vault.path, "pw")
+    vault.path.write_bytes(original)
+    restored = Vault.open_backup(backup, "pw")
+    recovered_path = tmp_path / "recovered.vault"
+    restored.recover_to(recovered_path, "frase di recupero lunga")
+    assert Vault.open(recovered_path, "frase di recupero lunga").lookup("PERSONA", 1).value == "Nome sintetico"
+    assert Vault.open(vault.path, "pw").lookup("EMAIL", 1).value == "contatto@example.test"
+
+
+def test_interrupted_revision_finalization_keeps_committed_vault_readable(vault: Vault, monkeypatch) -> None:
+    real_write = vault_module._atomic_write
+
+    def interrupt_finalize(path, data):
+        if path == vault.revision_path and len(json.loads(data)) == 1:
+            raise VaultError("Interrupted")
+        real_write(path, data)
+
+    vault.placeholder_for("PERSONA", "Nome sintetico")
+    with monkeypatch.context() as patch:
+        patch.setattr(vault_module, "_atomic_write", interrupt_finalize)
+        with pytest.raises(VaultError, match="Interrupted"):
+            vault.save()
+    reopened = Vault.open(vault.path, "pw")
+    assert reopened.lookup("PERSONA", 1).value == "Nome sintetico"
+    reopened.save()
+    assert len(json.loads(reopened.revision_path.read_text())) == 1
+
+
+def test_oversized_vault_is_rejected_before_deriving_key(vault: Vault, monkeypatch) -> None:
+    monkeypatch.setattr(vault_module, "MAX_VAULT_BYTES", vault.path.stat().st_size - 1)
+    monkeypatch.setattr(vault_module, "_derive_key", lambda *args: pytest.fail("Unexpected key derivation"))
+    with pytest.raises(VaultError, match="size"):
+        Vault.open(vault.path, "pw")
 
 
 def test_a_non_integer_version_is_a_clean_error(vault: Vault) -> None:

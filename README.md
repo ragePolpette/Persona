@@ -5,12 +5,14 @@ Persona sostituisce i dati sensibili con segnaposto prima di condividere un docu
 [Benchmark](#benchmark) · [Demo web con esempi sintetici](demo/README.md) · [Licenza MIT](LICENSE)
 
 - File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. Un extra abilita l'esportazione sperimentale in PDF. La CLI esporta i PDF in TXT senza `--pdf-output`.
-- Lo stesso progetto conserva le associazioni tra valori e segnaposto. Usa il documento effettivamente condiviso per limitare il ripristino ai suoi segnaposto e individuare quelli mancanti.
-- I vault esistenti si aprono con la stessa password e si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`.
+- Conserva la copia mascherata esatta generata da Persona. Il ripristino verifica che sia registrata nel vault e usa solo i segnaposto associati a quell'export.
+- I vault esistenti si aprono con la stessa password e vengono aggiornati al primo salvataggio. Si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`. Per trasferirli conserva insieme il file `.vault` e il suo `.vault.head`.
 
 ## Windows portatile
 
 Estrai l'intero ZIP e apri `Avvia Persona.cmd`. Si apre il browser predefinito su un indirizzo locale. La portable include il runtime Python e il motore compilato. La cartella `Esempi` contiene una prova sintetica che funziona offline.
+
+Persona chiede la password per ogni operazione sul vault e svuota il campo dopo l'uso. **Blocca e chiudi** revoca la sessione locale. L'app si blocca dopo cinque minuti senza richieste. Se un agente ha accesso al PC, eseguilo con un account o in una sandbox separati e dagli la sola copia mascherata.
 
 ## Esecuzione dal sorgente
 
@@ -24,6 +26,9 @@ python -m persona.desktop
 
 Per usare la CLI avvia `persona --help` o `persona.cmd --help` dalla portable.
 
+Per ripristinare una risposta modificata usa `persona restore risposta.txt --sent copia-mascherata.txt -p progetto`. Indica la copia originale registrata da Persona. Gli export precedenti a questa versione vanno rigenerati dal documento originale per registrare il riferimento. Per i file di testo, il risultato ripristinato è un TXT. Per Office o PDF usa una copia passiva della risposta, priva di formule, campi attivi o riferimenti esterni.
+
+La CLI chiede la password nel terminale. Le nuove passphrase e quelle impostate con `persona rekey` richiedono almeno 15 caratteri. Usa `persona recover percorso/progetto.vault.bak -p recuperato` per recuperare un backup in un nuovo progetto.
 Per ricostruire la portable x64 da Linux, macOS o Windows, usa la wheel approvata di Anon Core per CPython 3.13 Windows x64. Il comando produce `dist/Persona-Windows-x64.zip`.
 
 ```sh

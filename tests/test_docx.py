@@ -144,9 +144,8 @@ def test_docx_through_the_cli(source: Path, tmp_path: Path, cli_env: Path) -> No
     assert leaky.exit_code == 2
 
     back = runner.invoke(cli.app, ["restore", str(anon), "--sent", str(anon), "-p", "d"])
-    assert back.exit_code == 0, back.output
-    restored = WordDocument(str(anon.with_suffix(".restored.docx")))
-    assert "Fornitore: Tessitura Valdarno S.r.l., referente Dott.ssa Giulia Marchetti." in [p.text for p in restored.paragraphs]
+    assert back.exit_code == 1 and "Ripristino Office bloccato" in back.output
+    assert not anon.with_suffix(".restored.docx").exists()
 
 
 def test_custom_xml_text_is_masked_too(tmp_path: Path, vault: Vault) -> None:

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import functools
+import getpass
 import json
 import os
 import sys
 import tempfile
+import warnings
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -18,8 +20,8 @@ from persona.exceptions import InputError, PersonaError
 from persona.placeholders import KINDS
 from persona.project_files import projects_folder
 from persona.review import run_review
-from persona.vault import Vault
-from persona.workflows import exclude_values, mask_document, restore_document, review_document
+from persona.vault import Vault, validate_new_password
+from persona.workflows import exclude_values, mask_document, restore_passive_document, review_document
 
 app = typer.Typer(
     add_completion=False,
@@ -40,18 +42,30 @@ def _vault_path(project: str | None, vault: Path | None) -> Path:
         return vault
     if not project:
         raise InputError("Specify --project NAME (or --vault PATH).")
+    if any(char in project for char in "/\\:\0") or project in {".", ".."}:
+        raise InputError("Use a project name. Use --vault for an explicit path.")
     return projects_folder() / f"{project}.vault"
 
 
-def _password(confirm: bool = False) -> str:
-    value = os.environ.get("PERSONA_PASSWORD")
-    if value:
-        return value
-    return typer.prompt("Vault password", hide_input=True, confirmation_prompt=confirm)
+def _read_secret(prompt: str) -> str:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        try:
+            return getpass.getpass(prompt + ": ")
+        except (getpass.GetPassWarning, EOFError) as exc:
+            raise InputError("An interactive terminal is required to enter the vault password.") from exc
+
+
+def _new_password(prompt: str) -> str:
+    password = _read_secret(prompt)
+    validate_new_password(password)
+    if _read_secret("Confirm vault passphrase") != password:
+        raise InputError("The passphrases do not match.")
+    return password
 
 
 def _open(project: str | None, vault: Path | None) -> Vault:
-    return Vault.open(_vault_path(project, vault), _password())
+    return Vault.open(_vault_path(project, vault), _read_secret("Vault password"))
 
 
 def _guard(action):
@@ -71,7 +85,7 @@ def _guard(action):
 def init(project: str | None = ProjectOption, vault: Path | None = VaultOption) -> None:
     """Create an encrypted vault for a project."""
     path = _vault_path(project, vault)
-    Vault.create(path, _password(confirm=True))
+    Vault.create(path, _new_password("Vault passphrase"))
     typer.echo(f"Vault created: {path}")
 
 
@@ -156,15 +170,20 @@ def allow_remove(
 def rekey(project: str | None = ProjectOption, vault: Path | None = VaultOption) -> None:
     """Re-encrypt the vault with a new password (fresh salt, current KDF settings)."""
     opened = _open(project, vault)
-    new_password = os.environ.get("PERSONA_NEW_PASSWORD") or typer.prompt(
-        "New vault password", hide_input=True, confirmation_prompt=True
-    )
-    if not new_password:
-        raise InputError("The new password cannot be empty.")
+    new_password = _new_password("New vault passphrase")
     removed = opened.rekey(new_password)
     typer.echo(f"Vault re-encrypted: {opened.path}")
     if removed:
         typer.echo(f"Removed {len(removed)} backup(s) encrypted with the old password.")
+
+
+@app.command("recover")
+@_guard
+def recover(backup: Path = typer.Argument(..., exists=True, dir_okay=False), project: str = typer.Option(..., "-p", "--project")) -> None:
+    """Recover a vault backup into a new project."""
+    saved = Vault.open_backup(backup, _read_secret("Backup vault password"))
+    recovered = saved.recover_to(_vault_path(project, None), _new_password("Recovered vault passphrase"))
+    typer.echo(f"Recovered vault: {recovered.path}")
 
 
 @dataclass(slots=True)
@@ -212,8 +231,8 @@ def anonymize(
     """Mask sensitive data and re-check the result before writing the final file."""
     if stdin == (path is not None):
         raise InputError("Give either a FILE/DIRECTORY or --stdin.")
-    if stdin and not os.environ.get("PERSONA_PASSWORD") and not _terminal_available():
-        raise InputError("With --stdin there is no terminal to ask the vault password: set PERSONA_PASSWORD.")
+    if stdin and not _terminal_available():
+        raise InputError("With --stdin, enter the vault password in an interactive terminal.")
     is_dir = path is not None and path.is_dir()
     if pdf_output and (stdin or stdout or force or (not is_dir and path.suffix.lower() != ".pdf")):
         raise InputError("--pdf-output requires a PDF file or directory and cannot be combined with --stdin, --stdout or --force.")
@@ -379,7 +398,9 @@ def _anonymize_document(
         report.distinct = len(masked.changes.placeholders)
         if not _passes_safety_check(leaks, force, say, report):
             return report
-        opened.save()  # the mapping must be on disk before the anonymized text leaves this process
+        if not leaks:
+            opened.register_export(masked.text.encode("utf-8"), masked.changes.placeholders)
+        opened.save()  # the mapping and reference must exist before the text leaves this process
         typer.echo(masked.text, nl=False)
         report.status = "written"
         say(f"Written to standard output  ({report.masked} masked, {report.distinct} distinct)", err=True)
@@ -403,7 +424,11 @@ def _anonymize_document(
                 return report
             if not _passes_coverage_check(report, force, say):
                 return report
-            opened.save()  # the mapping must be on disk before the anonymized file appears
+            if not leaks:
+                opened.register_export(staging, masked.changes.placeholders)
+                if masked.text is not None:
+                    opened.register_export(masked.text.encode("utf-8"), masked.changes.placeholders)
+            opened.save()  # the mapping and reference must exist before the file appears
             os.replace(staging, target)
         report.status, report.output = "written", str(target)
         say(f"Written: {target}  ({report.masked} masked, {report.distinct} distinct)")
@@ -462,16 +487,20 @@ def verify_cmd(
 @_guard
 def restore(
     file: Path = typer.Argument(..., exists=True, dir_okay=False, help="The AI's output."),
-    sent: Path | None = typer.Option(None, "--sent", help="Restore only placeholders from this anonymized input and report missing ones."),
+    sent: Path | None = typer.Option(None, "--sent", help="Exact masked export registered in this vault."),
     out: Path | None = typer.Option(None, "--out", "-o", help="Default: <name>.restored<ext>"),
     project: str | None = ProjectOption,
     vault: Path | None = VaultOption,
 ) -> None:
     """Put the original values back into the AI's output."""
     opened = _open(project, vault)
+    expected = opened.expected_for_export(sent or file)
     document = open_document(file, pdf_restore=True)
-    edits, report = restore_document(document, opened, sent=open_document(sent) if sent else None)
-    target = out or file.with_name(f"{file.stem}.restored{document.output_suffix}")
+    edits, report = restore_passive_document(document, opened, expected=expected)
+    suffix = ".txt" if isinstance(document, TextDocument) else document.output_suffix
+    target = out or file.with_name(f"{file.stem}.restored{suffix}")
+    if isinstance(document, TextDocument) and target.suffix.lower() != ".txt":
+        raise InputError("Restored text must be written to a .txt file.")
     document.write(target, edits)
     typer.echo(f"Written: {target}  ({sum(report.restored.values())} placeholder(s) restored)")
     for raw, canonical in report.altered:
