@@ -65,17 +65,29 @@ def test_broken_pdf_is_a_clean_error(tmp_path: Path) -> None:
         open_document(broken)
 
 
-def test_pdf_through_the_cli_gives_a_txt(tmp_path: Path, cli_env: Path) -> None:
+def test_pdf_through_the_cli_gives_a_pdf_by_default(tmp_path: Path, cli_env: Path) -> None:
+    pytest.importorskip("pymupdf")
     pdf = make_pdf(tmp_path / "cv.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
     runner = CliRunner()
     assert runner.invoke(cli.app, ["init", "-p", "t"]).exit_code == 0
     result = runner.invoke(cli.app, ["anonymize", str(pdf), "-p", "t"])
     assert result.exit_code == 0, result.output
+    anon = next(tmp_path.glob("persona-*.anon.pdf"))
+    exported = open_document(anon).segments[0].text
+    assert "Rossi" not in exported and "example.test" not in exported
+
+
+def test_pdf_through_the_cli_can_give_a_txt(tmp_path: Path, cli_env: Path) -> None:
+    pdf = make_pdf(tmp_path / "cv.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["init", "-p", "t"]).exit_code == 0
+    result = runner.invoke(cli.app, ["anonymize", str(pdf), "--txt-output", "-p", "t"])
+    assert result.exit_code == 0, result.output
     anon = next(tmp_path.glob("persona-*.anon.txt")).read_text(encoding="utf-8")
     assert "Rossi" not in anon and "example.test" not in anon
 
 
-def test_experimental_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(tmp_path: Path, cli_env: Path) -> None:
+def test_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(tmp_path: Path, cli_env: Path) -> None:
     pytest.importorskip("pymupdf")
     path = make_pdf(tmp_path / "cv.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
     out = tmp_path / "export.pdf"
@@ -100,7 +112,7 @@ def test_experimental_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(t
     assert "[PERSONA_1]" not in recovered and "[EMAIL_1]" not in recovered
 
 
-def test_experimental_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp_path: Path, cli_env: Path) -> None:
+def test_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp_path: Path, cli_env: Path) -> None:
     pytest.importorskip("pymupdf")
     path = make_pdf(tmp_path / "source.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
     original = path.read_bytes()
