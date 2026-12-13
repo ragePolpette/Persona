@@ -4,6 +4,10 @@ Persona sostituisce i dati sensibili con segnaposto prima di condividere un docu
 
 [Benchmark](#benchmark) · [Demo web con esempi sintetici](demo/README.md) · [Licenza MIT](LICENSE)
 
+![Interfaccia locale di Persona durante la revisione dei dati rilevati in un documento sintetico](docs/images/persona-revisione.png)
+
+*Revisione dei dati rilevati prima del mascheramento, con dati sintetici di esempio.*
+
 - File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. Un extra abilita l'esportazione sperimentale in PDF. La CLI esporta i PDF in TXT senza `--pdf-output`.
 - Conserva la copia mascherata esatta generata da Persona. Il ripristino verifica che sia registrata nel vault e usa solo i segnaposto associati a quell'export.
 - I vault esistenti si aprono con la stessa password e vengono aggiornati al primo salvataggio. Si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`. Per trasferirli conserva insieme il file `.vault` e il suo `.vault.head`.
@@ -60,9 +64,11 @@ Durante il mascheramento, Persona verifica il contenuto che può leggere e segna
 
 ## Benchmark
 
-Il benchmark misura sia la latenza del giro completo sia la qualità su un corpus sintetico annotato. Il report di qualità include precisione e recall per categoria, valori lasciati interi o in parte visibili, preservazione dei campi di controllo e ripristino del testo.
+Il benchmark misura sia la latenza del giro completo sia la qualità su corpora sintetici annotati. Il report di qualità include precisione e recall per categoria, valori lasciati interi o in parte visibili, preservazione dei campi di controllo e ripristino del testo.
 
-[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Risultati di qualità](benchmarks/results/quality-linux-x86_64.md)
+Nell'ultimo confronto pubblicato, dopo il riconoscimento del contesto nei documenti, precisione e recall sono al **100% su entrambi i corpora congelati** (50/50 e 16/16 occorrenze), con tutte le etichette dei campi preservate e tutti i documenti ripristinati come atteso. Il report di qualità precedente resta disponibile come misura storica prima di quelle correzioni. I punteggi descrivono i corpora sintetici dichiarati, non una garanzia su documenti arbitrari.
+
+[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Confronto di qualità prima e dopo](benchmarks/results/context-aware-masking.md) · [Report di qualità storico](benchmarks/results/quality-linux-x86_64.md)
 
 ## Licenza
 
