@@ -64,11 +64,25 @@ Durante il mascheramento, Persona verifica il contenuto che può leggere e segna
 
 ## Benchmark
 
-Il benchmark misura sia la latenza del giro completo sia la qualità su corpora sintetici annotati. Il report di qualità include precisione e recall per categoria, valori lasciati interi o in parte visibili, preservazione dei campi di controllo e ripristino del testo.
+Qualità del rilevamento su due corpora sintetici annotati (66 occorrenze sensibili in 18 documenti TXT, Markdown, DOCX, XLSX e PDF), misurata su Linux x86-64:
 
-Nell'ultimo confronto pubblicato, dopo il riconoscimento del contesto nei documenti, precisione e recall sono al **100% su entrambi i corpora congelati** (50/50 e 16/16 occorrenze), con tutte le etichette dei campi preservate e tutti i documenti ripristinati come atteso. Il report di qualità precedente resta disponibile come misura storica prima di quelle correzioni. I punteggi descrivono i corpora sintetici dichiarati, non una garanzia su documenti arbitrari.
+| Categoria | Rilevati esattamente | Precisione | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| **Totale** | **66/66** | **100,0%** | **100,0%** | **100,0%** |
+| ALTRO | 1/1 | 100,0% | 100,0% | 100,0% |
+| AZIENDA | 9/9 | 100,0% | 100,0% | 100,0% |
+| CF | 1/1 | 100,0% | 100,0% | 100,0% |
+| EMAIL | 17/17 | 100,0% | 100,0% | 100,0% |
+| IBAN | 3/3 | 100,0% | 100,0% | 100,0% |
+| INDIRIZZO | 5/5 | 100,0% | 100,0% | 100,0% |
+| PERSONA | 17/17 | 100,0% | 100,0% | 100,0% |
+| PIVA | 3/3 | 100,0% | 100,0% | 100,0% |
+| TELEFONO | 9/9 | 100,0% | 100,0% | 100,0% |
+| URL | 1/1 | 100,0% | 100,0% | 100,0% |
 
-[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Confronto di qualità prima e dopo](benchmarks/results/context-aware-masking.md) · [Report di qualità storico](benchmarks/results/quality-linux-x86_64.md)
+Tutti i valori attesi sono stati mascherati integralmente, tutte le 104 etichette dei campi sono state preservate e tutti i 18 documenti sono stati ripristinati come atteso. I punteggi descrivono questi corpora sintetici dichiarati, non una garanzia su documenti arbitrari.
+
+[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Report di qualità completo](benchmarks/results/context-aware-masking.md) · [Dati grezzi](benchmarks/results/context-aware-masking.json)
 
 ## Licenza
 
