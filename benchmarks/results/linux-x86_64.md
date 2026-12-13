@@ -5,7 +5,7 @@ Misura del 12 dicembre 2026 in un ambiente Linux cloud su AMD EPYC 9V74, con 9 C
 Ogni caso include 20 giri misurati dopo 2 giri di riscaldamento. Le celle mostrano **p50 / p95 in millisecondi**. Il totale include revisione, mascheramento e ripristino con confronto rispetto al file condiviso.
 
 | File | Dimensione | Byte | Email | Revisione | Mascheramento | Ripristino | Totale |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | contatti.txt | 20 righe | 1120 | 20 | 50.51 / 61.49 | 52.76 / 60.78 | 49.43 / 56.80 | 153.44 / 172.14 |
 | condizioni.docx | 30 paragrafi + titolo | 36771 | 30 | 53.54 / 76.76 | 63.07 / 65.47 | 58.18 / 79.99 | 175.10 / 201.01 |
 | contatti.xlsx | 200 righe + intestazione | 8204 | 200 | 79.39 / 86.00 | 114.21 / 135.67 | 64.18 / 69.70 | 261.96 / 288.66 |

@@ -1,0 +1,157 @@
+[
+  {
+    "id": "fornitore-e-lotto-v2",
+    "format": "txt",
+    "fields": [
+      [
+        "Fornitore",
+        "Rossi & Figli S.r.l.",
+        "AZIENDA"
+      ],
+      [
+        "Referente",
+        "Anaïs-Léa Mercier",
+        "PERSONA"
+      ],
+      [
+        "Email",
+        "ordini.rossi@example.test",
+        "EMAIL"
+      ],
+      [
+        "Codice lotto",
+        "00123456789"
+      ],
+      [
+        "Telefono",
+        "06 0000 0101",
+        "TELEFONO"
+      ],
+      [
+        "Termine",
+        "fine trimestre"
+      ]
+    ]
+  },
+  {
+    "id": "studio-associato-v2",
+    "format": "md",
+    "fields": [
+      [
+        "- Ragione sociale",
+        "Studio 3D & Associati S.a.s.",
+        "AZIENDA"
+      ],
+      [
+        "- Contatto",
+        "Zoë Keller",
+        "PERSONA"
+      ],
+      [
+        "- Email",
+        "studio3d@example.test",
+        "EMAIL"
+      ],
+      [
+        "- Batch number",
+        "00178945612"
+      ],
+      [
+        "- Esito",
+        "in attesa di conferma"
+      ]
+    ]
+  },
+  {
+    "id": "modulo-cliente-azienda-v2",
+    "format": "xlsx",
+    "fields": [
+      [
+        "Cliente",
+        "Officina delle Lanterne S.n.c.",
+        "AZIENDA"
+      ],
+      [
+        "Cognome",
+        "Galeotti",
+        "PERSONA"
+      ],
+      [
+        "Email",
+        "documenti.lanterne@example.test",
+        "EMAIL"
+      ],
+      [
+        "Codice lotto",
+        "00135678912"
+      ],
+      [
+        "Importo",
+        915.75
+      ],
+      [
+        "Stato",
+        "fattura ricevuta"
+      ]
+    ]
+  },
+  {
+    "id": "offerta-run-spezzati-v2",
+    "format": "docx",
+    "fields": [
+      [
+        "Referente",
+        "Élodie De La Cruz",
+        "PERSONA"
+      ],
+      [
+        "Cliente",
+        "Laboratorio delle Comete S.p.A.",
+        "AZIENDA"
+      ],
+      [
+        "Sede",
+        "Via Sant'Anna 12/A",
+        "INDIRIZZO"
+      ],
+      [
+        "Email",
+        "elodie.delacruz@example.test",
+        "EMAIL"
+      ],
+      [
+        "Offerta",
+        "PV-2026-099"
+      ]
+    ]
+  },
+  {
+    "id": "avviso-pdf-v2",
+    "format": "pdf",
+    "fields": [
+      [
+        "Spett.le",
+        "Magazzino della Luna S.r.l.",
+        "AZIENDA"
+      ],
+      [
+        "Referente",
+        "Amélie Dubois",
+        "PERSONA"
+      ],
+      [
+        "Numero di lotto",
+        "00158887779"
+      ],
+      [
+        "Telefono",
+        "+39 06 0000 0681",
+        "TELEFONO"
+      ],
+      [
+        "Esito",
+        "disponibile da venerdi"
+      ]
+    ]
+  }
+]

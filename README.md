@@ -4,6 +4,10 @@ Persona sostituisce i dati sensibili con segnaposto prima di condividere un docu
 
 [Benchmark](#benchmark) · [Demo web con esempi sintetici](demo/README.md) · [Licenza MIT](LICENSE)
 
+![Interfaccia locale di Persona durante la revisione dei dati rilevati in un documento sintetico](docs/images/persona-revisione.svg)
+
+*Revisione dei dati rilevati prima del mascheramento, con dati sintetici di esempio.*
+
 - File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. Un extra abilita l'esportazione sperimentale in PDF. La CLI esporta i PDF in TXT senza `--pdf-output`.
 - Conserva la copia mascherata esatta generata da Persona. Il ripristino verifica che sia registrata nel vault e usa solo i segnaposto associati a quell'export.
 - I vault esistenti si aprono con la stessa password e vengono aggiornati al primo salvataggio. Si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`. Per trasferirli conserva insieme il file `.vault` e il suo `.vault.head`.
@@ -60,9 +64,25 @@ Durante il mascheramento, Persona verifica il contenuto che può leggere e segna
 
 ## Benchmark
 
-Il benchmark misura sia la latenza del giro completo sia la qualità su un corpus sintetico annotato. Il report di qualità include precisione e recall per categoria, valori lasciati interi o in parte visibili, preservazione dei campi di controllo e ripristino del testo.
+Qualità del rilevamento su due corpora sintetici annotati (66 occorrenze sensibili in 18 documenti TXT, Markdown, DOCX, XLSX e PDF), misurata su Linux x86-64:
 
-[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Risultati di qualità](benchmarks/results/quality-linux-x86_64.md)
+| Categoria | Rilevati esattamente | Precisione | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| **Totale** | **66/66** | **100,0%** | **100,0%** | **100,0%** |
+| ALTRO | 1/1 | 100,0% | 100,0% | 100,0% |
+| AZIENDA | 9/9 | 100,0% | 100,0% | 100,0% |
+| CF | 1/1 | 100,0% | 100,0% | 100,0% |
+| EMAIL | 17/17 | 100,0% | 100,0% | 100,0% |
+| IBAN | 3/3 | 100,0% | 100,0% | 100,0% |
+| INDIRIZZO | 5/5 | 100,0% | 100,0% | 100,0% |
+| PERSONA | 17/17 | 100,0% | 100,0% | 100,0% |
+| PIVA | 3/3 | 100,0% | 100,0% | 100,0% |
+| TELEFONO | 9/9 | 100,0% | 100,0% | 100,0% |
+| URL | 1/1 | 100,0% | 100,0% | 100,0% |
+
+Tutti i valori attesi sono stati mascherati integralmente, tutte le 104 etichette dei campi sono state preservate e tutti i 18 documenti sono stati ripristinati come atteso. I punteggi descrivono questi corpora sintetici dichiarati, non una garanzia su documenti arbitrari.
+
+[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Report di qualità completo](benchmarks/results/context-aware-masking.md) · [Dati grezzi](benchmarks/results/context-aware-masking.json)
 
 ## Licenza
 

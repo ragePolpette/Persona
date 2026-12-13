@@ -12,6 +12,36 @@ Nei due corpora, tutti i valori attesi sono stati mascherati integralmente e tut
 sono stati ripristinati come atteso. Le prove sul PDF scansito e sull'identificativo numerico in Excel
 continuano a produrre il rifiuto e l'avviso previsti. I punteggi descrivono questi esempi sintetici.
 
+## Risultati per categoria dopo le correzioni
+
+Corpus iniziale:
+
+| Categoria | Esatti | Mancati | In più | Precisione | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Totale | 50 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| ALTRO | 1 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| AZIENDA | 5 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| CF | 1 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| EMAIL | 12 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| IBAN | 3 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| INDIRIZZO | 5 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| PERSONA | 13 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| PIVA | 3 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| TELEFONO | 6 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| URL | 1 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+
+Secondo corpus:
+
+| Categoria | Esatti | Mancati | In più | Precisione | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Totale | 16 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| AZIENDA | 4 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| EMAIL | 5 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| PERSONA | 4 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| TELEFONO | 3 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+
+Le tabelle derivano dai dati grezzi in [context-aware-masking.json](context-aware-masking.json), sezione `quality_after`.
+
 ## Latenza del giro completo
 
 Due esecuzioni consecutive sulla stessa macchina cloud, con 20 misure per file dopo 2 giri
