@@ -3,7 +3,8 @@
 | Suite | Report Linux x86-64 | Dati grezzi |
 | --- | --- | --- |
 | Velocità | [Latenza p50 e p95](results/linux-x86_64.md) | [Campioni e configurazione](results/linux-x86_64.json) |
-| Qualità | [Rilevamento, output e ripristino](results/quality-linux-x86_64.md) | [Esiti per documento e configurazione](results/quality-linux-x86_64.json) |
+| Qualità | [Confronto prima e dopo il contesto](results/context-aware-masking.md) | [Esiti per documento e configurazione](results/context-aware-masking.json) |
+| Qualità storica | [Report prima delle correzioni](results/quality-linux-x86_64.md) | [Esiti per documento e configurazione](results/quality-linux-x86_64.json) |
 
 ## Esecuzione su Windows
 
@@ -27,6 +28,15 @@ python benchmarks/run.py --json benchmark-local.json
 
 Il comando esegue entrambe le suite. Passa `--suite speed` o `--suite quality` per eseguirne una sola. Per la velocità, il default è 20 misure per file dopo 2 giri di riscaldamento. Usa `--iterations 1 --warmups 0` per controllare rapidamente che il flusso funzioni. Confronta la latenza sullo stesso hardware e con le stesse dipendenze.
 
+Per il controllo pre-merge sui corpora congelati usa il gate esplicito:
+
+```sh
+python benchmarks/run.py --suite quality --check --json benchmark-quality.json
+python benchmarks/run.py --suite quality --quality-corpus benchmarks/data/quality-holdout.json --check --json benchmark-holdout.json
+```
+
+`--check` esce con codice diverso da zero se precisione, recall o F1 scendono sotto il 100%, se restano valori interi o parziali, se etichette o controlli cambiano, se un ripristino non è esatto, se una prova sui limiti dichiarati fallisce, o se la build di Anon Core non è nel manifest [core-compat.json](core-compat.json). Il manifest è necessario perché la sola versione del core non identifica la build: le misure prima e dopo riportavano entrambe `0.1.0` con hash del motore diversi. Aggiungi una voce al manifest solo insieme al report misurato di quella build e piattaforma.
+
 Il [confronto prima e dopo](results/context-aware-masking.md) documenta gli effetti del riconoscimento del contesto in Excel e delle nuove regole. Per ripetere i due casi di latenza usa `--suite speed --case contatti.xlsx --case preventivo-01.pdf`.
 
 ## Velocità
@@ -41,6 +51,8 @@ Il [confronto prima e dopo](results/context-aware-masking.md) documenta gli effe
 Il [corpus annotato](data/quality.json) genera casi sintetici in TXT, Markdown, DOCX, XLSX e PDF. Include documenti con dati misti, valori ripetuti, nomi Word divisi tra più porzioni di testo e un documento con soli codici, date e importi da preservare. Ogni caso parte da un vault vuoto. Lo script accetta tutte le proposte di mascheramento automatico, senza correzioni manuali.
 
 Il [secondo corpus](data/quality-holdout.json) contiene altri cinque casi annotati prima di cambiare le regole di mascheramento. Si esegue con `--suite quality --quality-corpus benchmarks/data/quality-holdout.json`.
+
+Il [terzo corpus](data/quality-holdout-v2.json) è un nuovo holdout annotato prima di ulteriori modifiche alle regole, con ragioni sociali con `&` e forme societarie varie, nomi accentati anche in Unicode decomposto, codici lotto simili a telefoni, un modulo Excel con etichetta ambigua “Cliente” e run Word spezzati. Non è ancora stato misurato: la prima esecuzione va pubblicata così com'è, senza `--check` e senza tarare le regole sui singoli esempi. Solo dopo si correggono eventuali cause generali e si prepara un holdout successivo.
 
 - **Precisione, recall e F1.** Una proposta corrisponde all'annotazione quando categoria e valore completo coincidono per la stessa occorrenza. La precisione è la quota di proposte esatte. Il recall è la quota di occorrenze annotate rilevate esattamente. F1 combina le due misure. Una proposta parziale o con categoria diversa conta sia come proposta in più sia come occorrenza mancata. Le misure complessive aggregano prima i conteggi.
 - **Output mascherato.** Lo script riapre il file e controlla i campi annotati. Conta i valori ancora presenti per intero e quelli che non sono stati sostituiti integralmente con un segnaposto della categoria attesa. Verifica anche le etichette dei campi e i valori di controllo. I conteggi dei valori residui riguardano il testo ispezionato nei file effettivamente prodotti.
