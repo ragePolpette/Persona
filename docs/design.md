@@ -7,4 +7,4 @@
 
 Una build desktop apre il browser su un indirizzo locale assegnato all'avvio. File originali e risultati intermedi restano nella directory temporanea locale durante l'elaborazione. Il browser riceve il risultato dopo i controlli previsti dal flusso.
 
-Componenti Office come immagini, grafici e collegamenti possono richiedere verifica manuale. Un PDF con testo estraibile produce un TXT, senza OCR.
+Componenti Office come immagini, grafici e collegamenti possono richiedere verifica manuale. Un PDF con testo estraibile produce un PDF impaginato ricercabile (o un TXT su richiesta), senza OCR.
