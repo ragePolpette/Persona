@@ -4,7 +4,7 @@ Persona sostituisce i dati sensibili con segnaposto prima di condividere un docu
 
 [Benchmark](#benchmark) · [Demo web con esempi sintetici](demo/README.md) · [Licenza MIT](LICENSE)
 
-![Interfaccia locale di Persona durante la revisione dei dati rilevati in un documento sintetico](docs/images/persona-revisione.png)
+![Interfaccia locale di Persona durante la revisione dei dati rilevati in un documento sintetico](docs/images/persona-revisione.svg)
 
 *Revisione dei dati rilevati prima del mascheramento, con dati sintetici di esempio.*
 
