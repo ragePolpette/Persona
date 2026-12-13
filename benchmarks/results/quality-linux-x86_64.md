@@ -1,4 +1,6 @@
-# Qualità del mascheramento e del ripristino
+# Qualità del mascheramento e del ripristino — report storico, prima delle correzioni
+
+> **Misura storica pre-correzioni.** I punteggi per categoria sotto il 100% in questa pagina (per esempio AZIENDA, INDIRIZZO e TELEFONO) descrivono lo stato prima del riconoscimento del contesto. I risultati successivi, con tutte le categorie al 100% sui corpora congelati, sono nel [confronto prima e dopo](context-aware-masking.md).
 
 Misura del 13 dicembre 2026 su Linux x86-64, CPython 3.12.16, Anon Core 0.1.0 e PyMuPDF 1.28.2, con il codice di [81f70e1](https://github.com/ragePolpette/Persona/commit/81f70e1ccbb583750c3a568fb37e8b922f997384). Il corpus contiene 13 documenti sintetici con 50 occorrenze sensibili e 28 valori di controllo, più due prove sui limiti dichiarati.
 
