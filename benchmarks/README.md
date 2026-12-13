@@ -27,6 +27,8 @@ python benchmarks/run.py --json benchmark-local.json
 
 Il comando esegue entrambe le suite. Passa `--suite speed` o `--suite quality` per eseguirne una sola. Per la velocità, il default è 20 misure per file dopo 2 giri di riscaldamento. Usa `--iterations 1 --warmups 0` per controllare rapidamente che il flusso funzioni. Confronta la latenza sullo stesso hardware e con le stesse dipendenze.
 
+Il [confronto prima e dopo](results/context-aware-masking.md) documenta gli effetti del riconoscimento del contesto in Excel e delle nuove regole. Per ripetere i due casi di latenza usa `--suite speed --case contatti.xlsx --case preventivo-01.pdf`.
+
 ## Velocità
 
 - I cinque [file sintetici](data/) contengono indirizzi `example.test` numerati. Il PDF è nativo, con testo selezionabile e semplici righe grafiche. Il corpus misura la velocità su questi documenti.

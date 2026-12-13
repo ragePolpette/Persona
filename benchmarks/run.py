@@ -188,6 +188,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=("all", "speed", "quality"), default="all",
                         help="Benchmark to run (default: all).")
+    parser.add_argument("--case", action="append", choices=[fixture.name for fixture in FIXTURES],
+                        help="Measure the speed of this file; repeat to select multiple files.")
     parser.add_argument("--iterations", type=int, default=20, help="Timed round trips per case (default: 20).")
     parser.add_argument("--warmups", type=int, default=2, help="Untimed round trips per case (default: 2).")
     parser.add_argument("--quality-corpus", type=Path, help="Run quality against a different annotated JSON corpus.")
@@ -195,6 +197,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.iterations < 1 or args.warmups < 0:
         parser.error("--iterations must be positive and --warmups must be non-negative.")
+    if args.suite == "quality" and args.case:
+        parser.error("--case selects speed fixtures. Use --quality-corpus for the quality suite.")
 
     try:
         import pymupdf  # noqa: F401 - early dependency check for the packaged app
@@ -215,6 +219,8 @@ def main() -> None:
     if args.suite != "quality":
         results = []
         for fixture in FIXTURES:
+            if args.case and fixture.name not in args.case:
+                continue
             with TemporaryDirectory(prefix="persona-benchmark-") as directory:
                 try:
                     results.append(run_case(LocalPersona(Path(directory)), fixture, args.iterations, args.warmups))

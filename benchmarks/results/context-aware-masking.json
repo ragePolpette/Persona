@@ -1,0 +1,2681 @@
+{
+  "quality_before": {
+    "initial": {
+      "environment": {
+        "utc": "2026-12-12T23:55:25+00:00",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "logical_cpus_reported": 9,
+        "python": "3.12.16",
+        "persona_version": "0.2.0",
+        "persona_git_commit": "81f70e1ccbb583750c3a568fb37e8b922f997384",
+        "core_engine_sha256": "0ce1315036d093c2658097b66eacddd70cb32736f75edfbbf99efda20271d923",
+        "packages": {
+          "persona-anon-core": "0.1.0",
+          "pymupdf": "1.28.2",
+          "pdfminer.six": "20260107",
+          "argon2-cffi": "25.1.0",
+          "argon2-cffi-bindings": "26.2.0",
+          "cryptography": "51.0.1",
+          "lxml": "6.2.1"
+        }
+      },
+      "vault_argon2id": {
+        "memory_kib": 65536,
+        "time_cost": 3,
+        "parallelism": 4
+      },
+      "quality": {
+        "corpus_sha256": "4c2d4b7185c81be3abd54fb4bec50f2675f4d110c402c83514960cc05720fc40",
+        "detection": {
+          "overall": {
+            "tp": 47,
+            "fn": 3,
+            "fp": 10,
+            "precision": 0.8246,
+            "recall": 0.94,
+            "f1": 0.8785
+          },
+          "by_kind": {
+            "ALTRO": {
+              "tp": 1,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "AZIENDA": {
+              "tp": 3,
+              "fn": 2,
+              "fp": 7,
+              "precision": 0.3,
+              "recall": 0.6,
+              "f1": 0.4
+            },
+            "CF": {
+              "tp": 1,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "EMAIL": {
+              "tp": 12,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "IBAN": {
+              "tp": 3,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "INDIRIZZO": {
+              "tp": 5,
+              "fn": 0,
+              "fp": 2,
+              "precision": 0.7143,
+              "recall": 1.0,
+              "f1": 0.8333
+            },
+            "PERSONA": {
+              "tp": 12,
+              "fn": 1,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 0.9231,
+              "f1": 0.96
+            },
+            "PIVA": {
+              "tp": 3,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "TELEFONO": {
+              "tp": 6,
+              "fn": 0,
+              "fp": 1,
+              "precision": 0.8571,
+              "recall": 1.0,
+              "f1": 0.9231
+            },
+            "URL": {
+              "tp": 1,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        "workflow": {
+          "documents": 13,
+          "masked_outputs": 13,
+          "annotated_occurrences_in_outputs": 50,
+          "intact_residual_occurrences": 1,
+          "incomplete_or_wrong_kind_occurrences": 3,
+          "control_occurrences_in_outputs": 28,
+          "control_occurrences_preserved": 27,
+          "field_labels_in_outputs": 76,
+          "field_labels_preserved": 69,
+          "exact_text_round_trips": 13
+        },
+        "cases": [
+          {
+            "id": "contatti-italiani",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 5,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 7,
+              "labels": 7
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "giulia.marchetti@example.test",
+                "count": 2
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Via delle Nebulose 37",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Giulia Marchetti",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0101",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "contratto-fornitura",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "AZIENDA",
+                  "value": "Officina delle Orbite S.r.l.",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "elisa@example.test",
+                "count": 1
+              },
+              {
+                "kind": "IBAN",
+                "value": "IT78X0000000000000000000000",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Elisa Moretti",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "AZIENDA",
+                "value": "Officina delle Orbite S.r.l.",
+                "count": 1
+              }
+            ],
+            "unexpected": [
+              {
+                "kind": "AZIENDA",
+                "value": "Orbite S.r.l.",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "anagrafica-mista",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "CF",
+                "value": "LNNNDA85T50Z000Y",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "ricezione@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Nadia De Santis",
+                "count": 1
+              },
+              {
+                "kind": "PIVA",
+                "value": "12345678903",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "contatti-internazionali",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [
+                {
+                  "kind": "PERSONA",
+                  "value": "Amélie Dubois",
+                  "count": 1
+                }
+              ],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "PERSONA",
+                  "value": "Amélie Dubois",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 4,
+              "controls_preserved": 1,
+              "controls": 1,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "support.desk+case@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Charlotte O'Neill",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+1 202 555 0134",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "PERSONA",
+                "value": "Amélie Dubois",
+                "count": 1
+              }
+            ],
+            "unexpected": []
+          },
+          {
+            "id": "codici-operativi",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 0,
+              "controls_preserved": 5,
+              "controls": 6,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [],
+            "missed": [],
+            "unexpected": [
+              {
+                "kind": "TELEFONO",
+                "value": "00123456789",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "ticket-markdown",
+            "format": "md",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "martina.rosie@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Martina Rosiè",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 02 0000 0104",
+                "count": 1
+              },
+              {
+                "kind": "URL",
+                "value": "https://profili.example.test/martina-rosie",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "offerta-word",
+            "format": "docx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "AZIENDA",
+                  "value": "Laboratorio delle Comete S.p.A.",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "luca.deangelis@example.test",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Viale delle Meteore 19",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Luca De Angelis",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "AZIENDA",
+                "value": "Laboratorio delle Comete S.p.A.",
+                "count": 1
+              }
+            ],
+            "unexpected": [
+              {
+                "kind": "AZIENDA",
+                "value": "Comete S.p.A.",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "verbale-word",
+            "format": "docx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "verbali@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Ilaria Ventura",
+                "count": 2
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Élodie Bernard",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "anagrafica-excel",
+            "format": "xlsx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 1,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "erika.lombardi@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Erika Lombardi",
+                "count": 1
+              },
+              {
+                "kind": "PIVA",
+                "value": "12345678903",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0202",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": [
+              {
+                "kind": "AZIENDA",
+                "value": "Email primaria",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Partita IVA",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Quantita",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Rif. magazzino",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Telefono",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "pagamenti-excel",
+            "format": "xlsx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 4,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Studio dei Satelliti S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "contabilita+esempio@example.test",
+                "count": 1
+              },
+              {
+                "kind": "IBAN",
+                "value": "IT40X0000000000000000000005",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Piazza degli Asteroidi 22",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": [
+              {
+                "kind": "INDIRIZZO",
+                "value": "Importo",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Rif. fattura",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "preventivo-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Osservatorio Prismi S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "marco.venturi@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Marco Venturi",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0106",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "fattura-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 6,
+              "controls_preserved": 1,
+              "controls": 1,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "ALTRO",
+                "value": "ZX11YY2",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Deposito Lunare",
+                "count": 1
+              },
+              {
+                "kind": "IBAN",
+                "value": "IT78X0000000000000000000000",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "00100 Citta Esempio",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Via delle Galassie 109",
+                "count": 1
+              },
+              {
+                "kind": "PIVA",
+                "value": "12345678903",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "presa-in-carico-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "nora.rossi@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Nora Rossi",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+1 202 555 0141",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          }
+        ],
+        "policies": [
+          {
+            "id": "scansione-pdf",
+            "format": "pdf",
+            "policy": "reject_scan",
+            "passed": true,
+            "observed": "Cannot prepare PDF export: Page 1: Scans, large images, or images overlapping text require manual review. Choose TXT output for this file."
+          },
+          {
+            "id": "identificativo-numerico-excel",
+            "format": "xlsx",
+            "policy": "warn_numeric",
+            "passed": true,
+            "observed": [
+              "1 numeric cell(s) hold 9-12 digit numbers (phone, P.IVA or tax code stored as numbers?) and are NOT anonymized, e.g. sheet 1!B2. Check them by hand."
+            ]
+          }
+        ]
+      }
+    },
+    "holdout": {
+      "environment": {
+        "utc": "2026-12-13T00:08:40+00:00",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "logical_cpus_reported": 9,
+        "python": "3.12.16",
+        "persona_version": "0.2.0",
+        "persona_git_commit": "81f70e1ccbb583750c3a568fb37e8b922f997384",
+        "core_engine_sha256": "0ce1315036d093c2658097b66eacddd70cb32736f75edfbbf99efda20271d923",
+        "packages": {
+          "persona-anon-core": "0.1.0",
+          "pymupdf": "1.28.2",
+          "pdfminer.six": "20260107",
+          "argon2-cffi": "25.1.0",
+          "argon2-cffi-bindings": "26.2.0",
+          "cryptography": "51.0.1",
+          "lxml": "6.2.1"
+        }
+      },
+      "vault_argon2id": {
+        "memory_kib": 65536,
+        "time_cost": 3,
+        "parallelism": 4
+      },
+      "quality": {
+        "corpus_sha256": "72344fd889c4c2fe06ad663cd23ce56024989bad2ec7aa44f95e6d09ffa9397f",
+        "detection": {
+          "overall": {
+            "tp": 11,
+            "fn": 5,
+            "fp": 12,
+            "precision": 0.4783,
+            "recall": 0.6875,
+            "f1": 0.5641
+          },
+          "by_kind": {
+            "AZIENDA": {
+              "tp": 2,
+              "fn": 2,
+              "fp": 7,
+              "precision": 0.2222,
+              "recall": 0.5,
+              "f1": 0.3077
+            },
+            "EMAIL": {
+              "tp": 5,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "PERSONA": {
+              "tp": 1,
+              "fn": 3,
+              "fp": 2,
+              "precision": 0.3333,
+              "recall": 0.25,
+              "f1": 0.2857
+            },
+            "TELEFONO": {
+              "tp": 3,
+              "fn": 0,
+              "fp": 3,
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6667
+            }
+          }
+        },
+        "workflow": {
+          "documents": 5,
+          "masked_outputs": 5,
+          "annotated_occurrences_in_outputs": 16,
+          "intact_residual_occurrences": 2,
+          "incomplete_or_wrong_kind_occurrences": 5,
+          "control_occurrences_in_outputs": 12,
+          "control_occurrences_preserved": 9,
+          "field_labels_in_outputs": 28,
+          "field_labels_preserved": 23,
+          "exact_text_round_trips": 5
+        },
+        "cases": [
+          {
+            "id": "consegne-bilingue",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "PERSONA",
+                  "value": "Zoë Keller",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 3,
+              "controls_preserved": 2,
+              "controls": 3,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "zoe.keller@example.test",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+1 202 555 0173",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "PERSONA",
+                "value": "Zoë Keller",
+                "count": 1
+              }
+            ],
+            "unexpected": [
+              {
+                "kind": "PERSONA",
+                "value": "Keller",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "00178945612",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "fornitura-con-lotto",
+            "format": "md",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "AZIENDA",
+                  "value": "Manifattura dello Spazio S.r.l.",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 3,
+              "controls_preserved": 1,
+              "controls": 2,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "ordini.spazio@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Andrea Barone",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "AZIENDA",
+                "value": "Manifattura dello Spazio S.r.l.",
+                "count": 1
+              }
+            ],
+            "unexpected": [
+              {
+                "kind": "AZIENDA",
+                "value": "Spazio S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "00135678912",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "modulo-amministrativo",
+            "format": "xlsx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [
+                {
+                  "kind": "PERSONA",
+                  "value": "Galeotti",
+                  "count": 1
+                }
+              ],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "PERSONA",
+                  "value": "Galeotti",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 3,
+              "controls_preserved": 3,
+              "controls": 3,
+              "labels_preserved": 1,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Deposito di Orione S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "documenti.orione@example.test",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "PERSONA",
+                "value": "Galeotti",
+                "count": 1
+              }
+            ],
+            "unexpected": [
+              {
+                "kind": "AZIENDA",
+                "value": "Codice pratica",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Cognome",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Email",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Importo",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Stato",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "contatto-cantiere",
+            "format": "docx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [
+                {
+                  "kind": "PERSONA",
+                  "value": "Anaïs Mercier",
+                  "count": 1
+                }
+              ],
+              "incomplete_or_wrong_kind": [
+                {
+                  "kind": "AZIENDA",
+                  "value": "Officina delle Lanterne S.n.c.",
+                  "count": 1
+                },
+                {
+                  "kind": "PERSONA",
+                  "value": "Anaïs Mercier",
+                  "count": 1
+                }
+              ],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "officina.lanterne@example.test",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0512",
+                "count": 1
+              }
+            ],
+            "missed": [
+              {
+                "kind": "AZIENDA",
+                "value": "Officina delle Lanterne S.n.c.",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Anaïs Mercier",
+                "count": 1
+              }
+            ],
+            "unexpected": [
+              {
+                "kind": "AZIENDA",
+                "value": "Lanterne S.n.c.",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Officina",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "avviso-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 1,
+              "controls": 2,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Magazzino della Luna S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "magazzino.luna@example.test",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0681",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": [
+              {
+                "kind": "TELEFONO",
+                "value": "00158887779",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "policies": []
+      }
+    }
+  },
+  "quality_after": {
+    "initial": {
+      "environment": {
+        "utc": "2026-12-13T00:23:37+00:00",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "logical_cpus_reported": 9,
+        "python": "3.12.16",
+        "persona_version": "0.2.0",
+        "persona_git_commit": "77aff57db96d5264fa200062b3fcf05836219b31",
+        "core_engine_sha256": "b2c6639515667e27376dc07ef1aeb52c41627cfefd7c832b085c91655abc1f10",
+        "packages": {
+          "persona-anon-core": "0.1.0",
+          "pymupdf": "1.28.2",
+          "pdfminer.six": "20260107",
+          "argon2-cffi": "25.1.0",
+          "argon2-cffi-bindings": "26.2.0",
+          "cryptography": "51.0.1",
+          "lxml": "6.2.1"
+        }
+      },
+      "quality": {
+        "corpus_sha256": "4c2d4b7185c81be3abd54fb4bec50f2675f4d110c402c83514960cc05720fc40",
+        "detection": {
+          "overall": {
+            "tp": 50,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "by_kind": {
+            "ALTRO": {
+              "tp": 1,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "AZIENDA": {
+              "tp": 5,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "CF": {
+              "tp": 1,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "EMAIL": {
+              "tp": 12,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "IBAN": {
+              "tp": 3,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "INDIRIZZO": {
+              "tp": 5,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "PERSONA": {
+              "tp": 13,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "PIVA": {
+              "tp": 3,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "TELEFONO": {
+              "tp": 6,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "URL": {
+              "tp": 1,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        "workflow": {
+          "documents": 13,
+          "masked_outputs": 13,
+          "annotated_occurrences_in_outputs": 50,
+          "intact_residual_occurrences": 0,
+          "incomplete_or_wrong_kind_occurrences": 0,
+          "control_occurrences_in_outputs": 28,
+          "control_occurrences_preserved": 28,
+          "field_labels_in_outputs": 76,
+          "field_labels_preserved": 76,
+          "exact_text_round_trips": 13
+        },
+        "cases": [
+          {
+            "id": "contatti-italiani",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 5,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 7,
+              "labels": 7
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "giulia.marchetti@example.test",
+                "count": 2
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Via delle Nebulose 37",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Giulia Marchetti",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0101",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "contratto-fornitura",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Officina delle Orbite S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "elisa@example.test",
+                "count": 1
+              },
+              {
+                "kind": "IBAN",
+                "value": "IT78X0000000000000000000000",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Elisa Moretti",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "anagrafica-mista",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "CF",
+                "value": "LNNNDA85T50Z000Y",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "ricezione@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Nadia De Santis",
+                "count": 1
+              },
+              {
+                "kind": "PIVA",
+                "value": "12345678903",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "contatti-internazionali",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 1,
+              "controls": 1,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "support.desk+case@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Amélie Dubois",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Charlotte O'Neill",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+1 202 555 0134",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "codici-operativi",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 0,
+              "controls_preserved": 6,
+              "controls": 6,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "ticket-markdown",
+            "format": "md",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "martina.rosie@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Martina Rosiè",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 02 0000 0104",
+                "count": 1
+              },
+              {
+                "kind": "URL",
+                "value": "https://profili.example.test/martina-rosie",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "offerta-word",
+            "format": "docx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Laboratorio delle Comete S.p.A.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "luca.deangelis@example.test",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Viale delle Meteore 19",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Luca De Angelis",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "verbale-word",
+            "format": "docx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "verbali@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Ilaria Ventura",
+                "count": 2
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Élodie Bernard",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "anagrafica-excel",
+            "format": "xlsx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "erika.lombardi@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Erika Lombardi",
+                "count": 1
+              },
+              {
+                "kind": "PIVA",
+                "value": "12345678903",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0202",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "pagamenti-excel",
+            "format": "xlsx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Studio dei Satelliti S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "contabilita+esempio@example.test",
+                "count": 1
+              },
+              {
+                "kind": "IBAN",
+                "value": "IT40X0000000000000000000005",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Piazza degli Asteroidi 22",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "preventivo-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Osservatorio Prismi S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "marco.venturi@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Marco Venturi",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0106",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "fattura-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 6,
+              "controls_preserved": 1,
+              "controls": 1,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "ALTRO",
+                "value": "ZX11YY2",
+                "count": 1
+              },
+              {
+                "kind": "AZIENDA",
+                "value": "Deposito Lunare",
+                "count": 1
+              },
+              {
+                "kind": "IBAN",
+                "value": "IT78X0000000000000000000000",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "00100 Citta Esempio",
+                "count": 1
+              },
+              {
+                "kind": "INDIRIZZO",
+                "value": "Via delle Galassie 109",
+                "count": 1
+              },
+              {
+                "kind": "PIVA",
+                "value": "12345678903",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "presa-in-carico-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "nora.rossi@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Nora Rossi",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+1 202 555 0141",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          }
+        ],
+        "policies": [
+          {
+            "id": "scansione-pdf",
+            "format": "pdf",
+            "policy": "reject_scan",
+            "passed": true,
+            "observed": "Cannot prepare PDF export: Page 1: Scans, large images, or images overlapping text require manual review. Choose TXT output for this file."
+          },
+          {
+            "id": "identificativo-numerico-excel",
+            "format": "xlsx",
+            "policy": "warn_numeric",
+            "passed": true,
+            "observed": [
+              "1 numeric cell(s) hold 9-12 digit numbers (phone, P.IVA or tax code stored as numbers?) and are NOT anonymized, e.g. sheet 1!B2. Check them by hand."
+            ]
+          }
+        ]
+      }
+    },
+    "holdout": {
+      "environment": {
+        "utc": "2026-12-13T00:26:16+00:00",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "logical_cpus_reported": 9,
+        "python": "3.12.16",
+        "persona_version": "0.2.0",
+        "persona_git_commit": "77aff57db96d5264fa200062b3fcf05836219b31",
+        "core_engine_sha256": "b2c6639515667e27376dc07ef1aeb52c41627cfefd7c832b085c91655abc1f10",
+        "packages": {
+          "persona-anon-core": "0.1.0",
+          "pymupdf": "1.28.2",
+          "pdfminer.six": "20260107",
+          "argon2-cffi": "25.1.0",
+          "argon2-cffi-bindings": "26.2.0",
+          "cryptography": "51.0.1",
+          "lxml": "6.2.1"
+        }
+      },
+      "vault_argon2id": {
+        "memory_kib": 65536,
+        "time_cost": 3,
+        "parallelism": 4
+      },
+      "quality": {
+        "corpus_sha256": "72344fd889c4c2fe06ad663cd23ce56024989bad2ec7aa44f95e6d09ffa9397f",
+        "detection": {
+          "overall": {
+            "tp": 16,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "by_kind": {
+            "AZIENDA": {
+              "tp": 4,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "EMAIL": {
+              "tp": 5,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "PERSONA": {
+              "tp": 4,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "TELEFONO": {
+              "tp": 3,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        "workflow": {
+          "documents": 5,
+          "masked_outputs": 5,
+          "annotated_occurrences_in_outputs": 16,
+          "intact_residual_occurrences": 0,
+          "incomplete_or_wrong_kind_occurrences": 0,
+          "control_occurrences_in_outputs": 12,
+          "control_occurrences_preserved": 12,
+          "field_labels_in_outputs": 28,
+          "field_labels_preserved": 28,
+          "exact_text_round_trips": 5
+        },
+        "cases": [
+          {
+            "id": "consegne-bilingue",
+            "format": "txt",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 3,
+              "controls": 3,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "EMAIL",
+                "value": "zoe.keller@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Zoë Keller",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+1 202 555 0173",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "fornitura-con-lotto",
+            "format": "md",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Manifattura dello Spazio S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "ordini.spazio@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Andrea Barone",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "modulo-amministrativo",
+            "format": "xlsx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 3,
+              "controls": 3,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Deposito di Orione S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "documenti.orione@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Galeotti",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "contatto-cantiere",
+            "format": "docx",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 4,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 6,
+              "labels": 6
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Officina delle Lanterne S.n.c.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "officina.lanterne@example.test",
+                "count": 1
+              },
+              {
+                "kind": "PERSONA",
+                "value": "Anaïs Mercier",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0512",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          },
+          {
+            "id": "avviso-pdf",
+            "format": "pdf",
+            "status": "ok",
+            "round_trip": true,
+            "warnings": [],
+            "output": {
+              "residual": [],
+              "incomplete_or_wrong_kind": [],
+              "annotated_occurrences": 3,
+              "controls_preserved": 2,
+              "controls": 2,
+              "labels_preserved": 5,
+              "labels": 5
+            },
+            "matched": [
+              {
+                "kind": "AZIENDA",
+                "value": "Magazzino della Luna S.r.l.",
+                "count": 1
+              },
+              {
+                "kind": "EMAIL",
+                "value": "magazzino.luna@example.test",
+                "count": 1
+              },
+              {
+                "kind": "TELEFONO",
+                "value": "+39 06 0000 0681",
+                "count": 1
+              }
+            ],
+            "missed": [],
+            "unexpected": []
+          }
+        ],
+        "policies": []
+      }
+    }
+  },
+  "speed_before": {
+    "environment": {
+      "utc": "2026-12-13T00:21:39+00:00",
+      "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logical_cpus_reported": 9,
+      "python": "3.12.16",
+      "persona_version": "0.2.0",
+      "persona_git_commit": "81f70e1ccbb583750c3a568fb37e8b922f997384",
+      "core_engine_sha256": "0ce1315036d093c2658097b66eacddd70cb32736f75edfbbf99efda20271d923",
+      "packages": {
+        "persona-anon-core": "0.1.0",
+        "pymupdf": "1.28.2",
+        "pdfminer.six": "20260107",
+        "argon2-cffi": "25.1.0",
+        "argon2-cffi-bindings": "26.2.0",
+        "cryptography": "51.0.1",
+        "lxml": "6.2.1"
+      }
+    },
+    "vault_argon2id": {
+      "memory_kib": 65536,
+      "time_cost": 3,
+      "parallelism": 4
+    },
+    "iterations": 20,
+    "warmups": 2,
+    "cases": [
+      {
+        "file": "contatti.xlsx",
+        "shape": "200 righe + intestazione",
+        "bytes": 8204,
+        "fixture_sha256": "cf3d227455c503a678de808663e6349a13843e54e188c6fd7c8dc368a3041bab",
+        "expected_emails": 200,
+        "latency_ms": {
+          "review": {
+            "p50": 509.99,
+            "p95": 1391.2
+          },
+          "mask": {
+            "p50": 571.88,
+            "p95": 1028.06
+          },
+          "restore": {
+            "p50": 450.68,
+            "p95": 688.88
+          },
+          "total": {
+            "p50": 1643.18,
+            "p95": 2771.48
+          }
+        },
+        "samples_ms": [
+          {
+            "review": 326.562,
+            "mask": 324.85,
+            "restore": 333.19,
+            "total": 984.601
+          },
+          {
+            "review": 389.982,
+            "mask": 449.756,
+            "restore": 423.38,
+            "total": 1263.118
+          },
+          {
+            "review": 570.154,
+            "mask": 570.863,
+            "restore": 389.499,
+            "total": 1530.516
+          },
+          {
+            "review": 942.242,
+            "mask": 558.757,
+            "restore": 479.578,
+            "total": 1980.578
+          },
+          {
+            "review": 959.843,
+            "mask": 572.89,
+            "restore": 445.913,
+            "total": 1978.646
+          },
+          {
+            "review": 516.58,
+            "mask": 561.345,
+            "restore": 475.396,
+            "total": 1553.32
+          },
+          {
+            "review": 633.932,
+            "mask": 907.896,
+            "restore": 642.528,
+            "total": 2184.357
+          },
+          {
+            "review": 1443.741,
+            "mask": 1028.064,
+            "restore": 299.673,
+            "total": 2771.478
+          },
+          {
+            "review": 1048.429,
+            "mask": 608.646,
+            "restore": 598.573,
+            "total": 2255.648
+          },
+          {
+            "review": 762.258,
+            "mask": 770.976,
+            "restore": 403.484,
+            "total": 1936.717
+          },
+          {
+            "review": 480.364,
+            "mask": 520.981,
+            "restore": 272.171,
+            "total": 1273.516
+          },
+          {
+            "review": 503.033,
+            "mask": 465.758,
+            "restore": 345.909,
+            "total": 1314.701
+          },
+          {
+            "review": 503.409,
+            "mask": 863.991,
+            "restore": 705.686,
+            "total": 2073.086
+          },
+          {
+            "review": 450.611,
+            "mask": 714.023,
+            "restore": 568.402,
+            "total": 1733.036
+          },
+          {
+            "review": 1391.196,
+            "mask": 712.939,
+            "restore": 507.471,
+            "total": 2611.606
+          },
+          {
+            "review": 381.153,
+            "mask": 445.195,
+            "restore": 637.543,
+            "total": 1463.891
+          },
+          {
+            "review": 460.185,
+            "mask": 646.639,
+            "restore": 308.389,
+            "total": 1415.212
+          },
+          {
+            "review": 402.468,
+            "mask": 540.005,
+            "restore": 455.442,
+            "total": 1397.915
+          },
+          {
+            "review": 328.425,
+            "mask": 403.732,
+            "restore": 324.413,
+            "total": 1056.57
+          },
+          {
+            "review": 1009.892,
+            "mask": 1312.993,
+            "restore": 688.881,
+            "total": 3011.767
+          }
+        ]
+      },
+      {
+        "file": "preventivo-01.pdf",
+        "shape": "1 pag.",
+        "bytes": 3708,
+        "fixture_sha256": "66a1772b1ceb41bd3b44eaf1bd4bd676c10ff6d79d6eeb5c9aeb4d4845771afa",
+        "expected_emails": 8,
+        "latency_ms": {
+          "review": {
+            "p50": 417.55,
+            "p95": 618.4
+          },
+          "mask": {
+            "p50": 995.29,
+            "p95": 1858.08
+          },
+          "restore": {
+            "p50": 1048.53,
+            "p95": 1551.56
+          },
+          "total": {
+            "p50": 2447.26,
+            "p95": 3757.8
+          }
+        },
+        "samples_ms": [
+          {
+            "review": 451.899,
+            "mask": 1858.076,
+            "restore": 903.171,
+            "total": 3213.146
+          },
+          {
+            "review": 322.794,
+            "mask": 781.325,
+            "restore": 1074.227,
+            "total": 2178.345
+          },
+          {
+            "review": 368.031,
+            "mask": 915.441,
+            "restore": 1157.741,
+            "total": 2441.213
+          },
+          {
+            "review": 888.41,
+            "mask": 1280.314,
+            "restore": 1589.074,
+            "total": 3757.798
+          },
+          {
+            "review": 418.534,
+            "mask": 870.298,
+            "restore": 766.439,
+            "total": 2055.271
+          },
+          {
+            "review": 536.399,
+            "mask": 1009.42,
+            "restore": 907.488,
+            "total": 2453.306
+          },
+          {
+            "review": 317.391,
+            "mask": 1004.744,
+            "restore": 726.703,
+            "total": 2048.838
+          },
+          {
+            "review": 319.296,
+            "mask": 831.053,
+            "restore": 1022.833,
+            "total": 2173.182
+          },
+          {
+            "review": 300.18,
+            "mask": 896.967,
+            "restore": 622.057,
+            "total": 1819.204
+          },
+          {
+            "review": 476.691,
+            "mask": 907.788,
+            "restore": 1446.989,
+            "total": 2831.468
+          },
+          {
+            "review": 592.352,
+            "mask": 1315.917,
+            "restore": 1146.172,
+            "total": 3054.441
+          },
+          {
+            "review": 616.639,
+            "mask": 1559.508,
+            "restore": 1409.698,
+            "total": 3585.845
+          },
+          {
+            "review": 423.761,
+            "mask": 862.737,
+            "restore": 797.151,
+            "total": 2083.649
+          },
+          {
+            "review": 234.785,
+            "mask": 985.831,
+            "restore": 826.117,
+            "total": 2046.734
+          },
+          {
+            "review": 618.403,
+            "mask": 1383.297,
+            "restore": 1180.897,
+            "total": 3182.598
+          },
+          {
+            "review": 416.569,
+            "mask": 912.125,
+            "restore": 760.015,
+            "total": 2088.708
+          },
+          {
+            "review": 267.718,
+            "mask": 1290.712,
+            "restore": 1251.596,
+            "total": 2810.026
+          },
+          {
+            "review": 541.616,
+            "mask": 1212.889,
+            "restore": 1112.08,
+            "total": 2866.585
+          },
+          {
+            "review": 295.952,
+            "mask": 927.115,
+            "restore": 823.742,
+            "total": 2046.809
+          },
+          {
+            "review": 253.278,
+            "mask": 2083.222,
+            "restore": 1551.564,
+            "total": 3888.064
+          }
+        ]
+      }
+    ]
+  },
+  "speed_after": {
+    "environment": {
+      "utc": "2026-12-13T00:23:37+00:00",
+      "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logical_cpus_reported": 9,
+      "python": "3.12.16",
+      "persona_version": "0.2.0",
+      "persona_git_commit": "77aff57db96d5264fa200062b3fcf05836219b31",
+      "core_engine_sha256": "b2c6639515667e27376dc07ef1aeb52c41627cfefd7c832b085c91655abc1f10",
+      "packages": {
+        "persona-anon-core": "0.1.0",
+        "pymupdf": "1.28.2",
+        "pdfminer.six": "20260107",
+        "argon2-cffi": "25.1.0",
+        "argon2-cffi-bindings": "26.2.0",
+        "cryptography": "51.0.1",
+        "lxml": "6.2.1"
+      }
+    },
+    "vault_argon2id": {
+      "memory_kib": 65536,
+      "time_cost": 3,
+      "parallelism": 4
+    },
+    "iterations": 20,
+    "warmups": 2,
+    "cases": [
+      {
+        "file": "contatti.xlsx",
+        "shape": "200 righe + intestazione",
+        "bytes": 8204,
+        "fixture_sha256": "cf3d227455c503a678de808663e6349a13843e54e188c6fd7c8dc368a3041bab",
+        "expected_emails": 200,
+        "latency_ms": {
+          "review": {
+            "p50": 538.89,
+            "p95": 917.93
+          },
+          "mask": {
+            "p50": 569.99,
+            "p95": 1258.43
+          },
+          "restore": {
+            "p50": 495.44,
+            "p95": 915.68
+          },
+          "total": {
+            "p50": 1641.67,
+            "p95": 2683.31
+          }
+        },
+        "samples_ms": [
+          {
+            "review": 778.502,
+            "mask": 1288.73,
+            "restore": 833.871,
+            "total": 2901.103
+          },
+          {
+            "review": 1392.59,
+            "mask": 615.545,
+            "restore": 549.311,
+            "total": 2557.446
+          },
+          {
+            "review": 819.3,
+            "mask": 563.875,
+            "restore": 501.882,
+            "total": 1885.056
+          },
+          {
+            "review": 458.487,
+            "mask": 540.716,
+            "restore": 434.922,
+            "total": 1434.124
+          },
+          {
+            "review": 470.776,
+            "mask": 602.784,
+            "restore": 502.678,
+            "total": 1576.238
+          },
+          {
+            "review": 616.302,
+            "mask": 579.562,
+            "restore": 807.481,
+            "total": 2003.345
+          },
+          {
+            "review": 542.52,
+            "mask": 550.436,
+            "restore": 329.113,
+            "total": 1422.069
+          },
+          {
+            "review": 278.016,
+            "mask": 451.585,
+            "restore": 281.73,
+            "total": 1011.331
+          },
+          {
+            "review": 287.51,
+            "mask": 459.161,
+            "restore": 393.442,
+            "total": 1140.113
+          },
+          {
+            "review": 324.787,
+            "mask": 565.811,
+            "restore": 698.593,
+            "total": 1589.191
+          },
+          {
+            "review": 917.927,
+            "mask": 732.937,
+            "restore": 876.236,
+            "total": 2527.1
+          },
+          {
+            "review": 888.195,
+            "mask": 588.806,
+            "restore": 343.68,
+            "total": 1820.681
+          },
+          {
+            "review": 465.411,
+            "mask": 402.505,
+            "restore": 386.946,
+            "total": 1254.862
+          },
+          {
+            "review": 630.995,
+            "mask": 574.17,
+            "restore": 488.991,
+            "total": 1694.156
+          },
+          {
+            "review": 622.283,
+            "mask": 909.353,
+            "restore": 915.676,
+            "total": 2447.311
+          },
+          {
+            "review": 493.726,
+            "mask": 1049.594,
+            "restore": 842.898,
+            "total": 2386.217
+          },
+          {
+            "review": 650.919,
+            "mask": 431.06,
+            "restore": 318.313,
+            "total": 1400.291
+          },
+          {
+            "review": 535.264,
+            "mask": 437.616,
+            "restore": 399.419,
+            "total": 1372.299
+          },
+          {
+            "review": 414.996,
+            "mask": 1258.432,
+            "restore": 1009.878,
+            "total": 2683.306
+          },
+          {
+            "review": 494.2,
+            "mask": 509.09,
+            "restore": 442.514,
+            "total": 1445.804
+          }
+        ]
+      },
+      {
+        "file": "preventivo-01.pdf",
+        "shape": "1 pag.",
+        "bytes": 3708,
+        "fixture_sha256": "66a1772b1ceb41bd3b44eaf1bd4bd676c10ff6d79d6eeb5c9aeb4d4845771afa",
+        "expected_emails": 8,
+        "latency_ms": {
+          "review": {
+            "p50": 480.72,
+            "p95": 1060.85
+          },
+          "mask": {
+            "p50": 1166.62,
+            "p95": 1633.74
+          },
+          "restore": {
+            "p50": 960.02,
+            "p95": 1472.33
+          },
+          "total": {
+            "p50": 2592.21,
+            "p95": 3637.76
+          }
+        },
+        "samples_ms": [
+          {
+            "review": 424.807,
+            "mask": 1229.705,
+            "restore": 974.796,
+            "total": 2629.308
+          },
+          {
+            "review": 264.694,
+            "mask": 961.493,
+            "restore": 1328.921,
+            "total": 2555.108
+          },
+          {
+            "review": 1146.463,
+            "mask": 1103.534,
+            "restore": 1365.264,
+            "total": 3615.261
+          },
+          {
+            "review": 444.301,
+            "mask": 991.152,
+            "restore": 1104.785,
+            "total": 2540.238
+          },
+          {
+            "review": 1060.852,
+            "mask": 2696.093,
+            "restore": 1412.832,
+            "total": 5169.777
+          },
+          {
+            "review": 604.392,
+            "mask": 1633.741,
+            "restore": 977.215,
+            "total": 3215.348
+          },
+          {
+            "review": 681.296,
+            "mask": 1462.095,
+            "restore": 945.251,
+            "total": 3088.641
+          },
+          {
+            "review": 799.933,
+            "mask": 1051.782,
+            "restore": 851.161,
+            "total": 2702.876
+          },
+          {
+            "review": 276.336,
+            "mask": 769.044,
+            "restore": 760.97,
+            "total": 1806.35
+          },
+          {
+            "review": 300.067,
+            "mask": 1369.885,
+            "restore": 1472.326,
+            "total": 3142.278
+          },
+          {
+            "review": 746.203,
+            "mask": 1577.22,
+            "restore": 898.129,
+            "total": 3221.552
+          },
+          {
+            "review": 252.136,
+            "mask": 1235.418,
+            "restore": 924.851,
+            "total": 2412.405
+          },
+          {
+            "review": 401.226,
+            "mask": 928.233,
+            "restore": 711.821,
+            "total": 2041.279
+          },
+          {
+            "review": 363.604,
+            "mask": 1016.147,
+            "restore": 1040.715,
+            "total": 2420.466
+          },
+          {
+            "review": 359.068,
+            "mask": 1270.328,
+            "restore": 847.968,
+            "total": 2477.364
+          },
+          {
+            "review": 536.418,
+            "mask": 964.06,
+            "restore": 833.655,
+            "total": 2334.132
+          },
+          {
+            "review": 517.137,
+            "mask": 1617.101,
+            "restore": 1503.524,
+            "total": 3637.762
+          },
+          {
+            "review": 674.516,
+            "mask": 1433.916,
+            "restore": 900.561,
+            "total": 3008.993
+          },
+          {
+            "review": 218.093,
+            "mask": 663.209,
+            "restore": 1259.246,
+            "total": 2140.548
+          },
+          {
+            "review": 519.926,
+            "mask": 1040.641,
+            "restore": 898.462,
+            "total": 2459.029
+          }
+        ]
+      }
+    ]
+  }
+}
