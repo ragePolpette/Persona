@@ -253,3 +253,43 @@ def test_explicit_table_context_stays_inside_its_range(tmp_path: Path, vault: Va
     assert segments["A5"].column_kind is None
     output = anonymize(path, vault, tmp_path / "out.xlsx")
     assert load_workbook(output).active["A5"].value == "Fine elenco"
+
+
+def test_campo_valore_form_labels_are_not_masked_as_values(tmp_path: Path, vault: Vault) -> None:
+    """Regression for the quality benchmark: form labels are structure, not data.
+
+    Before context-aware masking, labels such as "Email primaria" and
+    "Telefono" were proposed as AZIENDA values, which cost precision and
+    destroyed the field labels in the masked workbook.
+    """
+    workbook = Workbook()
+    sheet = workbook.active
+    rows = [
+        ["Campo", "Valore"],
+        ["Cliente", "Erika Lombardi"],
+        ["Email primaria", "erika.lombardi@example.test"],
+        ["Telefono", "+39 06 0000 0202"],
+        ["Partita IVA", "12345678903"],
+        ["Quantita", 750],
+        ["Rif. magazzino", "MAG-00019"],
+    ]
+    for row in rows:
+        sheet.append(row)
+    source = tmp_path / "anagrafica.xlsx"
+    workbook.save(str(source))
+
+    document = open_document(source)
+    analysis = analyze(document.segments, vault)
+    proposed = {(span.kind, span.text) for span in analysis.spans}
+    labels = {row[0] for row in rows}
+    assert not {text for _, text in proposed} & labels
+
+    out = anonymize(source, vault, tmp_path / "out.xlsx")
+    masked = [[cell.value for cell in row] for row in load_workbook(str(out)).active.iter_rows()]
+    assert [row[0] for row in masked] == [row[0] for row in rows]
+    assert masked[1][1].startswith("[PERSONA_")
+    assert masked[2][1].startswith("[EMAIL_")
+    assert masked[3][1].startswith("[TELEFONO_")
+    assert masked[4][1].startswith("[PIVA_")
+    assert masked[5][1] == 750
+    assert masked[6][1] == "MAG-00019"
