@@ -1,0 +1,12 @@
+{
+  "approved": [
+    {
+      "core_engine_sha256": "b2c6639515667e27376dc07ef1aeb52c41627cfefd7c832b085c91655abc1f10",
+      "measured_in": "benchmarks/results/context-aware-masking.json",
+      "note": "Post-fix build measured at 100% precision and recall on both frozen corpora. The pre-fix build reported the same version with a different engine hash, so version alone must not be trusted.",
+      "persona-anon-core": "0.1.0",
+      "python": "3.12",
+      "system_prefix": "Linux"
+    }
+  ]
+}
