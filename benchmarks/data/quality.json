@@ -1,0 +1,170 @@
+[
+  {
+    "id": "contatti-italiani",
+    "format": "txt",
+    "fields": [
+      ["Referente", "Giulia Marchetti", "PERSONA"],
+      ["Email", "giulia.marchetti@example.test", "EMAIL"],
+      ["Telefono", "+39 06 0000 0101", "TELEFONO"],
+      ["Indirizzo", "Via delle Nebulose 37", "INDIRIZZO"],
+      ["Email per conferma", "giulia.marchetti@example.test", "EMAIL"],
+      ["Consegna", "entro dieci giorni lavorativi"],
+      ["Quantita", "120 pezzi"]
+    ]
+  },
+  {
+    "id": "contratto-fornitura",
+    "format": "txt",
+    "fields": [
+      ["Fornitore", "Officina delle Orbite S.r.l.", "AZIENDA"],
+      ["Firmataria", "Elisa Moretti", "PERSONA"],
+      ["IBAN", "IT78X0000000000000000000000", "IBAN"],
+      ["Contatto amministrativo", "elisa@example.test", "EMAIL"],
+      ["Imponibile", "EUR 12.350,50"],
+      ["Rif. ordine", "ORD-2026-318"]
+    ]
+  },
+  {
+    "id": "anagrafica-mista",
+    "format": "txt",
+    "fields": [
+      ["Intestataria", "Nadia De Santis", "PERSONA"],
+      ["Codice fiscale", "LNNNDA85T50Z000Y", "CF"],
+      ["Partita IVA", "12345678903", "PIVA"],
+      ["PEC", "ricezione@example.test", "EMAIL"],
+      ["Rif. interno", "RPT-0038-7781"],
+      ["Data pratica", "2026-04-17"]
+    ]
+  },
+  {
+    "id": "contatti-internazionali",
+    "format": "txt",
+    "fields": [
+      ["Contact", "Charlotte O'Neill", "PERSONA"],
+      ["Backup contact", "Amélie Dubois", "PERSONA"],
+      ["Email", "support.desk+case@example.test", "EMAIL"],
+      ["Phone", "+1 202 555 0134", "TELEFONO"],
+      ["Terms", "due on the last day of the month"]
+    ]
+  },
+  {
+    "id": "codici-operativi",
+    "format": "txt",
+    "fields": [
+      ["Codice catalogo", "CAT-2026-8644"],
+      ["Lotto", "00123456789"],
+      ["Data di emissione", "2026-04-17"],
+      ["Spessore", "12,50 mm"],
+      ["Versione", "2.4.17"],
+      ["N. righe", "145"]
+    ]
+  },
+  {
+    "id": "ticket-markdown",
+    "format": "md",
+    "fields": [
+      ["## Referente", "Martina Rosiè", "PERSONA"],
+      ["- Contatto", "martina.rosie@example.test", "EMAIL"],
+      ["- Profilo personale", "https://profili.example.test/martina-rosie", "URL"],
+      ["- Telefono", "+39 02 0000 0104", "TELEFONO"],
+      ["- Identificativo ticket", "HELP-6244"],
+      ["- Esito", "in attesa di preventivo"]
+    ]
+  },
+  {
+    "id": "offerta-word",
+    "format": "docx",
+    "fields": [
+      ["Cliente", "Laboratorio delle Comete S.p.A.", "AZIENDA"],
+      ["Referente", "Luca De Angelis", "PERSONA"],
+      ["Email", "luca.deangelis@example.test", "EMAIL"],
+      ["Sede", "Viale delle Meteore 19", "INDIRIZZO"],
+      ["Offerta", "PV-2026-033"],
+      ["Importo", "2.700,00 EUR"]
+    ]
+  },
+  {
+    "id": "verbale-word",
+    "format": "docx",
+    "fields": [
+      ["Partecipante", "Élodie Bernard", "PERSONA"],
+      ["Moderatrice", "Ilaria Ventura", "PERSONA"],
+      ["Scrivere a", "verbali@example.test", "EMAIL"],
+      ["Responsabile della consegna", "Ilaria Ventura", "PERSONA"],
+      ["Decisione", "proroga di tre settimane"],
+      ["Riferimento verbale", "VERB-011"]
+    ]
+  },
+  {
+    "id": "anagrafica-excel",
+    "format": "xlsx",
+    "fields": [
+      ["Cliente", "Erika Lombardi", "PERSONA"],
+      ["Email primaria", "erika.lombardi@example.test", "EMAIL"],
+      ["Telefono", "+39 06 0000 0202", "TELEFONO"],
+      ["Partita IVA", "12345678903", "PIVA"],
+      ["Quantita", 750],
+      ["Rif. magazzino", "MAG-00019"]
+    ]
+  },
+  {
+    "id": "pagamenti-excel",
+    "format": "xlsx",
+    "fields": [
+      ["Fornitore", "Studio dei Satelliti S.r.l.", "AZIENDA"],
+      ["IBAN", "IT40X0000000000000000000005", "IBAN"],
+      ["Email contabile", "contabilita+esempio@example.test", "EMAIL"],
+      ["Indirizzo", "Piazza degli Asteroidi 22", "INDIRIZZO"],
+      ["Importo", 4235.5],
+      ["Rif. fattura", "FT-0393"]
+    ]
+  },
+  {
+    "id": "preventivo-pdf",
+    "format": "pdf",
+    "fields": [
+      ["Cliente", "Osservatorio Prismi S.r.l.", "AZIENDA"],
+      ["Referente", "Marco Venturi", "PERSONA"],
+      ["Email", "marco.venturi@example.test", "EMAIL"],
+      ["Telefono", "+39 06 0000 0106", "TELEFONO"],
+      ["Numero", "PREV-020"],
+      ["Validita", "trenta giorni"]
+    ]
+  },
+  {
+    "id": "fattura-pdf",
+    "format": "pdf",
+    "fields": [
+      ["Spett.le", "Deposito Lunare", "AZIENDA"],
+      ["", "Via delle Galassie 109", "INDIRIZZO"],
+      ["", "00100 Citta Esempio", "INDIRIZZO"],
+      ["P. IVA", "12345678903", "PIVA"],
+      ["IBAN", "IT78X0000000000000000000000", "IBAN"],
+      ["Codice destinatario", "ZX11YY2", "ALTRO"],
+      ["Totale", "89,00 EUR"]
+    ]
+  },
+  {
+    "id": "presa-in-carico-pdf",
+    "format": "pdf",
+    "fields": [
+      ["Referente", "Nora Rossi", "PERSONA"],
+      ["In copia", "nora.rossi@example.test", "EMAIL"],
+      ["Recapito", "+1 202 555 0141", "TELEFONO"],
+      ["Rif. protocollo", "PROT-552"],
+      ["Descrizione", "verifica delle misure del vano"]
+    ]
+  },
+  {
+    "id": "scansione-pdf",
+    "format": "pdf",
+    "policy": "reject_scan",
+    "fields": [["Email", "scanner@example.test", "EMAIL"]]
+  },
+  {
+    "id": "identificativo-numerico-excel",
+    "format": "xlsx",
+    "policy": "warn_numeric",
+    "fields": [["Numero di telefono", 6123456789, "TELEFONO"]]
+  }
+]
