@@ -279,8 +279,8 @@ def detection_summary(cases: list[dict]) -> dict:
     }
 
 
-def run_quality() -> dict:
-    corpus = CORPUS.read_bytes()
+def run_quality(corpus_path: Path = CORPUS) -> dict:
+    corpus = corpus_path.read_bytes()
     fixtures = json.loads(corpus)
     with TemporaryDirectory(prefix="persona-quality-") as directory:
         app = LocalPersona(Path(directory))

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "consegne-bilingue",
+    "format": "txt",
+    "fields": [
+      ["Technical contact", "Zoë Keller", "PERSONA"],
+      ["Email", "zoe.keller@example.test", "EMAIL"],
+      ["Telephone", "+1 202 555 0173", "TELEFONO"],
+      ["Batch number", "00178945612"],
+      ["Contact", "Customer Service"],
+      ["Delivery", "next business day"]
+    ]
+  },
+  {
+    "id": "fornitura-con-lotto",
+    "format": "md",
+    "fields": [
+      ["- Fornitore", "Manifattura dello Spazio S.r.l.", "AZIENDA"],
+      ["- Intestatario", "Andrea Barone", "PERSONA"],
+      ["- Email", "ordini.spazio@example.test", "EMAIL"],
+      ["- Codice lotto", "00135678912"],
+      ["- Termine", "fine trimestre"]
+    ]
+  },
+  {
+    "id": "modulo-amministrativo",
+    "format": "xlsx",
+    "fields": [
+      ["Ragione sociale", "Deposito di Orione S.r.l.", "AZIENDA"],
+      ["Cognome", "Galeotti", "PERSONA"],
+      ["Email", "documenti.orione@example.test", "EMAIL"],
+      ["Codice pratica", "PRAT-SEI-81"],
+      ["Importo", 915.75],
+      ["Stato", "fattura ricevuta"]
+    ]
+  },
+  {
+    "id": "contatto-cantiere",
+    "format": "docx",
+    "fields": [
+      ["Primary contact", "Anaïs Mercier", "PERSONA"],
+      ["Cliente", "Officina delle Lanterne S.n.c.", "AZIENDA"],
+      ["PEC", "officina.lanterne@example.test", "EMAIL"],
+      ["Telefono", "+39 06 0000 0512", "TELEFONO"],
+      ["Chiusura pratica", "dopo sopralluogo"],
+      ["Ordine", "ORD-CANT-062"]
+    ]
+  },
+  {
+    "id": "avviso-pdf",
+    "format": "pdf",
+    "fields": [
+      ["Spett.le", "Magazzino della Luna S.r.l.", "AZIENDA"],
+      ["Email", "magazzino.luna@example.test", "EMAIL"],
+      ["Numero di lotto", "00158887779"],
+      ["Telefono", "+39 06 0000 0681", "TELEFONO"],
+      ["Esito", "disponibile da venerdi"]
+    ]
+  }
+]

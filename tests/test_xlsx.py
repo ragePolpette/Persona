@@ -232,3 +232,24 @@ def test_cached_formula_strings_join_column_detection(tmp_path: Path, vault: Vau
     assert segment.column_kind == "PERSONA"
     out = anonymize(path, vault, tmp_path / "out.xlsx")
     assert "Rosario" not in all_xml_text(out)
+
+
+def test_explicit_table_context_stays_inside_its_range(tmp_path: Path, vault: Vault) -> None:
+    from openpyxl import Workbook
+    from openpyxl.worksheet.table import Table
+
+    path = tmp_path / "iscritti.xlsx"
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet["A3"] = "Nome"
+    sheet["A4"] = "Cosini"
+    sheet["A5"] = "Fine elenco"
+    sheet.add_table(Table(displayName="Iscritti", ref="A3:A4"))
+    workbook.save(path)
+
+    document = open_document(path)
+    segments = {segment.id.rsplit("#", 1)[-1]: segment for segment in document.segments}
+    assert segments["A4"].column_kind == "PERSONA"
+    assert segments["A5"].column_kind is None
+    output = anonymize(path, vault, tmp_path / "out.xlsx")
+    assert load_workbook(output).active["A5"].value == "Fine elenco"

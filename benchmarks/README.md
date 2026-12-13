@@ -38,6 +38,8 @@ Il comando esegue entrambe le suite. Passa `--suite speed` o `--suite quality` p
 
 Il [corpus annotato](data/quality.json) genera casi sintetici in TXT, Markdown, DOCX, XLSX e PDF. Include documenti con dati misti, valori ripetuti, nomi Word divisi tra più porzioni di testo e un documento con soli codici, date e importi da preservare. Ogni caso parte da un vault vuoto. Lo script accetta tutte le proposte di mascheramento automatico, senza correzioni manuali.
 
+Il [secondo corpus](data/quality-holdout.json) contiene altri cinque casi annotati prima di cambiare le regole di mascheramento. Si esegue con `--suite quality --quality-corpus benchmarks/data/quality-holdout.json`.
+
 - **Precisione, recall e F1.** Una proposta corrisponde all'annotazione quando categoria e valore completo coincidono per la stessa occorrenza. La precisione è la quota di proposte esatte. Il recall è la quota di occorrenze annotate rilevate esattamente. F1 combina le due misure. Una proposta parziale o con categoria diversa conta sia come proposta in più sia come occorrenza mancata. Le misure complessive aggregano prima i conteggi.
 - **Output mascherato.** Lo script riapre il file e controlla i campi annotati. Conta i valori ancora presenti per intero e quelli che non sono stati sostituiti integralmente con un segnaposto della categoria attesa. Verifica anche le etichette dei campi e i valori di controllo. I conteggi dei valori residui riguardano il testo ispezionato nei file effettivamente prodotti.
 - **Ripristino.** Lo script confronta il testo e i valori delle righe ripristinate con quelli di partenza, normalizzando spazi e Unicode. Nei PDF verifica anche che resti la nota inserita dopo la mascheratura. Questo esito è indipendente dalla copertura della mascheratura.

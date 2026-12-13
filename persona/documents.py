@@ -89,12 +89,12 @@ class PdfExportDocument:
                 raise InputError(f"Cannot restore the PDF: {exc}") from exc
             raise InputError(f"Cannot complete PDF export: {exc} Choose TXT output for this file.") from exc
 
-    def readback(self, path: Path) -> str:
+    def readback(self, path: Path) -> dict[str, str]:
         # This writer always creates exactly one verified page image plus a new text layer.
-        text, warnings = _read_pdf(path, warn_about_images=False)
+        pages, warnings = _read_pdf_pages(path, warn_about_images=False)
         if warnings:
             raise InputError("The PDF export failed independent text extraction. Choose TXT output for this file.")
-        return text
+        return {f"page:{index}": text for index, text in enumerate(pages)}
 
 
 # --------------------------------------------------------------------------- text / PDF
@@ -160,6 +160,11 @@ def _read_text_file(path: Path) -> tuple[str, bool]:
 
 
 def _read_pdf(path: Path, *, warn_about_images: bool = True) -> tuple[str, list[str]]:
+    pages, warnings = _read_pdf_pages(path, warn_about_images=warn_about_images)
+    return "\n\n".join(filter(None, pages)), warnings
+
+
+def _read_pdf_pages(path: Path, *, warn_about_images: bool = True) -> tuple[list[str], list[str]]:
     try:
         from pdfminer.high_level import extract_pages
         from pdfminer.layout import LAParams, LTContainer, LTImage, LTItem, LTTextContainer
@@ -180,19 +185,18 @@ def _read_pdf(path: Path, *, warn_about_images: bool = True) -> tuple[str, list[
         for number, page in enumerate(extract_pages(path, laparams=LAParams(all_texts=True)), 1):
             content = list(page_content(page))
             text = "".join(item.get_text() for item in content if isinstance(item, LTTextContainer)).strip()
-            if text:
-                pages.append(text)
-            else:
+            pages.append(text)
+            if not text:
                 skipped_pages.append(number)
             if warn_about_images and any(isinstance(item, LTImage) for item in content):
                 image_pages.append(number)
     except Exception as exc:  # pdfminer raises several unrelated parser exceptions
         raise InputError(f"Cannot read PDF {path}: {exc}") from exc
-    if not pages:
+    if not any(pages):
         raise InputError("This PDF has no extractable text (scanned?). OCR is not supported.")
     warnings = []
     if skipped_pages:
         warnings.append(f"{len(skipped_pages)} PDF page(s) have no extractable text, starting at page {skipped_pages[0]}.")
     if image_pages:
         warnings.append(f"{len(image_pages)} PDF page(s) contain images without OCR, starting at page {image_pages[0]}.")
-    return "\n\n".join(pages), warnings
+    return pages, warnings

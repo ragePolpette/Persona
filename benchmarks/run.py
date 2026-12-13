@@ -190,6 +190,7 @@ def main() -> None:
                         help="Benchmark to run (default: all).")
     parser.add_argument("--iterations", type=int, default=20, help="Timed round trips per case (default: 20).")
     parser.add_argument("--warmups", type=int, default=2, help="Untimed round trips per case (default: 2).")
+    parser.add_argument("--quality-corpus", type=Path, help="Run quality against a different annotated JSON corpus.")
     parser.add_argument("--json", type=Path, help="Write metadata and raw samples to this file.")
     args = parser.parse_args()
     if args.iterations < 1 or args.warmups < 0:
@@ -226,9 +227,9 @@ def main() -> None:
             "cases": results,
         }
     if args.suite != "speed":
-        from quality import print_quality, run_quality
+        from quality import CORPUS, print_quality, run_quality
 
-        report["quality"] = run_quality()
+        report["quality"] = run_quality(args.quality_corpus or CORPUS)
         if args.suite == "all":
             print()
         print_quality(report["quality"])
