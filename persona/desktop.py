@@ -11,6 +11,7 @@ from contextlib import suppress
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import monotonic
 
 from persona.exceptions import PersonaError, VaultError, WrongPasswordError
 from persona.local_app import MAX_INPUT, LocalPersona, RequestError
@@ -23,6 +24,7 @@ ASSETS = {
     "/mark.svg": ("mark.svg", "image/svg+xml"),
 }
 MAX_BODY = (MAX_INPUT * 4 // 3 + 4) * 2 + 1024 * 1024
+SESSION_IDLE_SECONDS = 300
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
     "base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
@@ -35,6 +37,9 @@ class LocalServer(ThreadingHTTPServer):
         self.host = f"127.0.0.1:{self.server_port}"
         self.origin = f"http://{self.host}"
         self.token = secrets.token_urlsafe(32)
+        self.deadline = monotonic() + SESSION_IDLE_SECONDS
+        self.session_lock = threading.Lock()
+        self.operations = threading.BoundedSemaphore(2)
         self.routes: dict[str, Callable] = {
             "/api/projects": lambda _: application.projects(),
             "/api/create": application.create,
@@ -45,8 +50,30 @@ class LocalServer(ThreadingHTTPServer):
         }
 
     def close_from_request(self, _: dict) -> dict:
+        with self.session_lock:
+            if self.token is None:
+                return {}
+            self.token = None
         threading.Thread(target=self.shutdown, daemon=True).start()
         return {}
+
+    def authorize(self, headers) -> bool:
+        auth = headers.get("Authorization", "")
+        with self.session_lock:
+            if (
+                self.token is None or monotonic() >= self.deadline
+                or headers.get("Host") != self.host or headers.get("Origin") != self.origin
+                or not auth.isascii() or not secrets.compare_digest(auth, f"Bearer {self.token}")
+            ):
+                return False
+            self.deadline = monotonic() + SESSION_IDLE_SECONDS
+            return True
+
+    def service_actions(self) -> None:
+        with self.session_lock:
+            expired = monotonic() >= self.deadline
+        if expired:
+            self.close_from_request({})
 
 
 class LocalHandler(BaseHTTPRequestHandler):
@@ -87,18 +114,16 @@ class LocalHandler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, (Path(__file__).with_name("web") / name).read_bytes(), content_type)
 
     def do_POST(self) -> None:
-        auth = self.headers.get("Authorization", "")
-        if (
-            self.headers.get("Host") != self.server.host
-            or self.headers.get("Origin") != self.server.origin
-            or not auth.isascii()
-            or not secrets.compare_digest(auth, f"Bearer {self.server.token}")
-        ):
+        if not self.server.authorize(self.headers):
             self._json(HTTPStatus.FORBIDDEN, {"error": "Sessione locale scaduta. Riapri Persona."})
             return
         route = self.server.routes.get(self.path)
         if route is None:
             self._json(HTTPStatus.NOT_FOUND, {"error": "Operazione non disponibile."})
+            return
+        limited = self.path != "/api/close"
+        if limited and not self.server.operations.acquire(blocking=False):
+            self._json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Troppe operazioni locali in corso. Riprova tra poco."})
             return
         try:
             if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
@@ -126,7 +151,13 @@ class LocalHandler(BaseHTTPRequestHandler):
         except OSError:
             self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Errore di accesso ai file locali."})
         else:
-            self._json(HTTPStatus.OK, result)
+            if limited and not self.server.authorize(self.headers):
+                self._json(HTTPStatus.FORBIDDEN, {"error": "Sessione locale scaduta. Riapri Persona."})
+            else:
+                self._json(HTTPStatus.OK, result)
+        finally:
+            if limited:
+                self.server.operations.release()
 
 
 def main(*, launch_browser: bool = True) -> None:

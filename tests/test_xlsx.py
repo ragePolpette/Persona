@@ -178,8 +178,8 @@ def test_xlsx_through_the_cli(source: Path, tmp_path: Path, cli_env: Path) -> No
     verification = runner.invoke(cli.app, ["verify", str(anon), "-p", "x"])
     assert verification.exit_code == 4 and "INCOMPLETE" in verification.output
     back = runner.invoke(cli.app, ["restore", str(anon), "--sent", str(anon), "-p", "x"])
-    assert back.exit_code == 0, back.output
-    assert load_workbook(str(anon.with_suffix(".restored.xlsx"))).sheetnames == ["Acme S.r.l.", "Riepilogo"]
+    assert back.exit_code == 1 and "Ripristino Office bloccato" in back.output
+    assert not anon.with_suffix(".restored.xlsx").exists()
 
 
 def test_rich_text_keeps_the_formatting_of_its_first_run(source: Path, vault: Vault, tmp_path: Path) -> None:

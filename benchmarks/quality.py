@@ -237,7 +237,8 @@ def judge(app: LocalPersona, fixture: dict) -> dict:
             edited = edit_pdf(masked_bytes, PDF_EDIT) if file_format == "pdf" else masked_bytes
             restored = app.restore(project | {"input": input_file(name, edited),
                                               "sent": input_file(name, masked_bytes)})
-            restored_lines = read_lines(file_format, output_bytes(restored, suffix))
+            restored_suffix = ".txt" if file_format == "md" else suffix
+            restored_lines = read_lines(file_format, output_bytes(restored, restored_suffix))
             target = source_lines + ((PDF_EDIT,) if file_format == "pdf" else ())
             result["round_trip"] = restored_lines == target and not restored["missing"]
             if not result["round_trip"]:

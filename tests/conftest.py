@@ -22,7 +22,10 @@ def cli_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fast_kdf: Argon2Par
     """An isolated PERSONA_HOME and a password in the environment, for CLI tests."""
     home = tmp_path / "home"
     monkeypatch.setenv("PERSONA_HOME", str(home))
-    monkeypatch.setenv("PERSONA_PASSWORD", "pw")
+    from persona import cli
+
+    monkeypatch.setattr(cli, "_read_secret", lambda _: "prova con frase lunga")
+    monkeypatch.setattr(cli, "_terminal_available", lambda: True)
     return home
 
 

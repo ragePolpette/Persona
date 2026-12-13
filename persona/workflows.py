@@ -11,7 +11,7 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from persona.documents import Document, PdfExportDocument, TextDocument, XlsxDocument, open_document
+from persona.documents import Document, DocxDocument, PdfExportDocument, TextDocument, XlsxDocument, open_document
 from persona.edits import Edit
 from persona.engine import Analysis, AnonymizeResult, Leak, analyze, apply, verify
 from persona.pdf_invoice import invoice_terms
@@ -113,4 +113,12 @@ def restore_document(
     expected = None if sent is None else {
         placeholder for segment in sent.segments for placeholder in placeholders_in(segment.text)
     }
+    return restore_segments(document.segments, vault, expected=expected)
+
+
+def restore_passive_document(
+    document: Document, vault: Vault, *, expected: Collection[str],
+) -> tuple[dict[str, list[Edit]], RestoreReport]:
+    if isinstance(document, (DocxDocument, XlsxDocument, PdfExportDocument)):
+        document.require_passive_restore()
     return restore_segments(document.segments, vault, expected=expected)

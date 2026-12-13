@@ -16,8 +16,8 @@ from tempfile import TemporaryDirectory
 from persona.documents import SUPPORTED_SUFFIXES, Document, PdfExportDocument, TextDocument, decode_text, open_document
 from persona.exceptions import InputError
 from persona.review import group_spans
-from persona.vault import Vault
-from persona.workflows import exclude_values, mask_document, restore_document, review_document
+from persona.vault import Vault, validate_new_password
+from persona.workflows import exclude_values, mask_document, restore_passive_document, review_document
 
 MAX_INPUT = 20 * 1024 * 1024
 _NEW_PROJECT = re.compile(r"[\w][\w .-]{0,79}", re.UNICODE)
@@ -62,7 +62,8 @@ class LocalInput:
         path = (directory / label).with_suffix(self.suffix)
         if self.suffix in (".txt", ".md"):
             text, bom = decode_text(self.data)
-            return TextDocument(path, text, output_suffix=self.suffix, bom=bom)
+            suffix = ".txt" if pdf_restore else self.suffix
+            return TextDocument(path, text, output_suffix=suffix, bom=bom)
         path.write_bytes(self.data)
         return open_document(path, pdf_output=pdf_output, pdf_restore=pdf_restore)
 
@@ -127,6 +128,7 @@ class LocalPersona:
 
     def create(self, payload: dict) -> dict:
         path, password = self._project(payload, create=True)
+        validate_new_password(password)
         if path.exists():
             raise RequestError("Esiste già un progetto con questo nome.", status=409)
         Vault.create(path, password)
@@ -145,10 +147,10 @@ class LocalPersona:
         if type(pdf_output) is not bool or (pdf_output and source.suffix != ".pdf"):
             raise RequestError("L’esportazione PDF richiede un documento PDF.")
         extra = _values(payload, "extra", limit=50, width=250)
-        with TemporaryDirectory(prefix="persona-") as directory:
+        vault = Vault.open(path, password)
+        with TemporaryDirectory(dir=self.folder, prefix=".persona-work-") as directory:
             workspace = Path(directory)
             document = source.open(workspace, "input", pdf_output=pdf_output)
-            vault = Vault.open(path, password)
             if confirm:
                 return self._mask_result(payload, document, workspace, path, vault, source, extra)
             analysis = review_document(document, vault, extra_terms=extra)
@@ -198,6 +200,9 @@ class LocalPersona:
             raise RequestError("Il PDF esportato supera 20 MB. Scegli il formato TXT.", status=413)
         # Read the completed result before committing, and save the vault before returning it.
         result = _result(output, masked.text)
+        vault.register_export(output, masked.changes.placeholders)
+        if masked.text is not None:
+            vault.register_export(masked.text.encode("utf-8"), masked.changes.placeholders)
         vault.save()
         return result | {
             "count": sum(masked.changes.placeholders.values()),
@@ -208,22 +213,30 @@ class LocalPersona:
     def restore(self, payload: dict) -> dict:
         path, password = self._project(payload)
         source = LocalInput.from_request(payload.get("input"))
-        sent = LocalInput.from_request(payload["sent"]) if payload.get("sent") is not None else None
-        with TemporaryDirectory(prefix="persona-") as directory:
+        sent = LocalInput.from_request(payload["sent"]) if payload.get("sent") is not None else source
+        vault = Vault.open(path, password)
+        expected = vault.expected_for_export(sent.data)
+        with TemporaryDirectory(dir=self.folder, prefix=".persona-work-") as directory:
             workspace = Path(directory)
             document = source.open(workspace, "input", pdf_restore=True)
-            edits, report = restore_document(
-                document, Vault.open(path, password), sent=sent.open(workspace, "sent") if sent else None
+            edits, report = restore_passive_document(
+                document, vault, expected=expected,
             )
             output = workspace / f"risposta-ripristinata{document.output_suffix}"
-            document.write(output, edits)
-            text = document.render(edits) if isinstance(document, TextDocument) else None
-            return _result(output, text) | {
+            if isinstance(document, TextDocument):
+                text = document.render(edits)
+                result = {"name": output.name, "text": text}
+                if document.bom:
+                    result["data"] = base64.b64encode(text.encode("utf-8-sig")).decode("ascii")
+            else:
+                document.write(output, edits)
+                result = _result(output, None)
+            return result | {
                 "count": sum(report.restored.values()),
                 "altered": report.altered,
                 "unknown": report.invented,
                 "unexpected": report.unexpected,
                 "missing": report.missing,
-                "compared": sent is not None,
+                "compared": True,
                 "warnings": document.warnings,
             }

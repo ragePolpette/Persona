@@ -13,7 +13,7 @@
   <header class="top">
     <div class="top-inner">
       <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6H7v20h5m8-20h5v20h-5"/><path d="M16 13v6"/></svg>Persona</div>
-      <button id="close" class="quiet" type="button">Chiudi Persona</button>
+      <button id="close" class="quiet" type="button">Blocca e chiudi</button>
     </div>
   </header>
   <main>
@@ -77,7 +77,7 @@
                 <div class="comparison-body">
                   <p>Serve per rilevare i segnaposto mancanti. Usa il risultato mascherato che hai condiviso.</p>
                   <p id="last-reference" role="status" hidden></p>
-                  <label for="reference-file">Documento mascherato di confronto</label>
+                  <label for="reference-file">Copia mascherata originale di Persona</label>
                   <input id="reference-file" type="file">
                 </div>
               </details>
@@ -124,7 +124,7 @@
           <label for="project">Vault del progetto</label>
           <select id="project"></select>
           <label for="password">Password del vault</label>
-          <input id="password" type="password" autocomplete="off" placeholder="Inserisci la password">
+          <input id="password" type="password" autocomplete="off" placeholder="Inserisci la password per questa operazione">
         </section>
         <section class="privacy" aria-labelledby="privacy-title">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
@@ -142,9 +142,9 @@
       <label for="new-name">Nome del progetto</label>
       <input id="new-name" type="text" maxlength="80" required autofocus>
       <label for="new-password">Password</label>
-      <input id="new-password" type="password" maxlength="1024" autocomplete="new-password" required>
+      <input id="new-password" type="password" minlength="15" maxlength="1024" autocomplete="off" required>
       <label for="repeat-password">Conferma password</label>
-      <input id="repeat-password" type="password" maxlength="1024" autocomplete="new-password" required>
+      <input id="repeat-password" type="password" minlength="15" maxlength="1024" autocomplete="off" required>
       <p id="create-feedback" class="notice error" role="alert" hidden></p>
       <div class="actions"><button id="create" class="primary" type="submit">Crea progetto</button></div>
     </form>

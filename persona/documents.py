@@ -96,6 +96,23 @@ class PdfExportDocument:
             raise InputError("The PDF export failed independent text extraction. Choose TXT output for this file.")
         return {f"page:{index}": text for index, text in enumerate(pages)}
 
+    def require_passive_restore(self) -> None:
+        import pymupdf
+
+        try:
+            with pymupdf.open(self.path) as document:
+                active_keys = {
+                    "A", "AA", "OpenAction", "AcroForm", "JavaScript", "JS", "EmbeddedFiles", "EF", "AF",
+                    "RichMediaContent", "XFA", "Collection",
+                }
+                if "Names" in document.xref_get_keys(document.pdf_catalog()):
+                    raise InputError("Ripristino PDF bloccato: la rubrica interna del PDF richiede la conversione in una copia passiva.")
+                for xref in range(1, document.xref_length()):
+                    if active_keys.intersection(document.xref_get_keys(xref)):
+                        raise InputError("Ripristino PDF bloccato: salva una copia senza azioni, moduli o allegati.")
+        except (OSError, ValueError, RuntimeError) as exc:
+            raise InputError("Il contenuto del PDF non è verificabile per il ripristino.") from exc
+
 
 # --------------------------------------------------------------------------- text / PDF
 

@@ -48,7 +48,7 @@ def test_full_loop(tmp_path: Path) -> None:
     ai.write_text(anon.replace("[PERSONA_1]", "**[persona_1]**") + "\nGrazie [PERSONA_9]\n", encoding="utf-8")
     restored = run("restore", str(ai), "--sent", str(anon_path), "-p", "acme")
     assert restored.exit_code == 3  # invented placeholder -> non-zero, but still written
-    text = (tmp_path / "ai.restored.md").read_text(encoding="utf-8")
+    text = (tmp_path / "ai.restored.txt").read_text(encoding="utf-8")
     assert "**Mario Rossi**" in text and "Acme S.r.l." in text and "[PERSONA_9]" in text
     assert "[PERSONA_9]" in restored.output
 
@@ -56,19 +56,19 @@ def test_full_loop(tmp_path: Path) -> None:
 
 def test_restore_with_sent_file_keeps_unrelated_vault_values_out(tmp_path: Path, cli_env: Path) -> None:
     assert run("init", "-p", "restore").exit_code == 0
-    vault = Vault.open(cli_env / "projects" / "restore.vault", "pw")
+    vault = Vault.open(cli_env / "projects" / "restore.vault", "prova con frase lunga")
     sent_placeholder = vault.placeholder_for("PERSONA", "Mario Rossi")
     unrelated = vault.placeholder_for("PERSONA", "Giulia Bianchi")
-    vault.save()
-
     sent = tmp_path / "sent.md"
     sent.write_text(sent_placeholder, encoding="utf-8")
+    vault.register_export(sent.read_bytes(), [sent_placeholder])
+    vault.save()
     response = tmp_path / "response.md"
     response.write_text(f"{sent_placeholder}, {unrelated}", encoding="utf-8")
 
     result = run("restore", str(response), "--sent", str(sent), "-p", "restore")
     assert result.exit_code == 3 and "was absent from the sent file" in result.output
-    assert (tmp_path / "response.restored.md").read_text(encoding="utf-8") == f"Mario Rossi, {unrelated}"
+    assert (tmp_path / "response.restored.txt").read_text(encoding="utf-8") == f"Mario Rossi, {unrelated}"
 
 
 def test_safety_check_blocks_output_when_something_is_left(tmp_path: Path, monkeypatch) -> None:
@@ -135,7 +135,7 @@ def test_every_placeholder_written_is_in_the_saved_vault(tmp_path: Path, cli_env
     doc.write_text("Il Dott. Mario Rossi scrive a m.rossi@acme.example", encoding="utf-8")
     run("init", "-p", "m")
     assert run("anonymize", str(doc), "-p", "m").exit_code == 0
-    saved = Vault.open(cli_env / "projects" / "m.vault", "pw")
+    saved = Vault.open(cli_env / "projects" / "m.vault", "prova con frase lunga")
     for placeholder in placeholders_in(next(tmp_path.glob("persona-*.anon.txt")).read_text(encoding="utf-8")):
         kind, number = placeholder.strip("[]").rsplit("_", 1)
         assert saved.lookup(kind, int(number)) is not None
@@ -153,12 +153,14 @@ def test_review_with_dry_run_warns_that_it_is_ignored(tmp_path: Path) -> None:
 def test_rekey_via_cli(tmp_path: Path, cli_env: Path, monkeypatch) -> None:
     run("init", "-p", "k")
     run("glossary", "add", "Zeno Cosini", "-k", "PERSONA", "-p", "k")
-    monkeypatch.setenv("PERSONA_NEW_PASSWORD", "new-pw")
+    monkeypatch.setattr(cli, "_read_secret", lambda prompt: (
+        "prova con frase lunga" if prompt == "Vault password" else "una nuova frase da ricordare"
+    ))
     result = run("rekey", "-p", "k")
     assert result.exit_code == 0, result.output
     assert "backup" in result.output
     assert run("glossary", "list", "-p", "k").exit_code == 1  # old password no longer works
-    monkeypatch.setenv("PERSONA_PASSWORD", "new-pw")
+    monkeypatch.setattr(cli, "_read_secret", lambda _: "una nuova frase da ricordare")
     assert "Zeno Cosini" in run("glossary", "list", "-p", "k").output
 
 
@@ -223,7 +225,7 @@ def test_stdin_to_stdout(tmp_path: Path, cli_env: Path) -> None:
     result = run_with_input("Il Dott. Mario Rossi, tel. 338 4567890\n", "anonymize", "--stdin", "-p", "s")
     assert result.exit_code == 0, result.output
     assert result.stdout == "Il Dott. [PERSONA_1], tel. [TELEFONO_1]\n"
-    assert Vault.open(cli_env / "projects" / "s.vault", "pw").lookup("PERSONA", 1).value == "Mario Rossi"
+    assert Vault.open(cli_env / "projects" / "s.vault", "prova con frase lunga").lookup("PERSONA", 1).value == "Mario Rossi"
 
 
 def test_text_file_to_stdout_and_its_limits(tmp_path: Path) -> None:
@@ -238,10 +240,9 @@ def test_text_file_to_stdout_and_its_limits(tmp_path: Path) -> None:
     assert run("anonymize", "-p", "s").exit_code == 1  # neither a path nor --stdin
 
 
-def test_stdin_in_a_pipe_needs_the_password_in_the_environment(monkeypatch) -> None:
+def test_stdin_in_a_pipe_needs_an_interactive_terminal(monkeypatch) -> None:
     run("init", "-p", "pipe")
-    monkeypatch.delenv("PERSONA_PASSWORD")
     monkeypatch.setattr(cli, "_terminal_available", lambda: False)
     result = run_with_input("Il Dott. Mario Rossi\n", "anonymize", "--stdin", "-p", "pipe")
     assert result.exit_code == 1
-    assert "PERSONA_PASSWORD" in result.output
+    assert "interactive terminal" in result.output

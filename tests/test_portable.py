@@ -47,11 +47,8 @@ def test_portable_zip(tmp_path):
     folder = tmp_path / "Cartella con spazi" / "Persona"
     python = folder / "runtime" / "python.exe"
     password = "password di prova"
-    environment = os.environ | {"PERSONA_HOME": str(tmp_path / "vaults"), "PERSONA_PASSWORD": password}
-    subprocess.run(
-        ["cmd.exe", "/d", "/c", "persona.cmd", "init", "-p", "prova"],
-        env=environment, check=True, timeout=30, cwd=folder,
-    )
+    environment = os.environ | {"PERSONA_HOME": str(tmp_path / "vaults")}
+    subprocess.run(["cmd.exe", "/d", "/c", "persona.cmd", "--help"], env=environment, check=True, timeout=30, cwd=folder)
 
     process = subprocess.Popen(
         [str(python), "-B", "-c", "from persona.desktop import main; main(launch_browser=False)"],
@@ -77,7 +74,8 @@ def test_portable_zip(tmp_path):
 
         with urlopen(origin, timeout=5) as response:
             assert b"Maschera" in response.read()
-        assert post("projects")["projects"] == ["prova"]
+        access = {"project": "prova", "password": password}
+        assert post("create", **access)["projects"] == ["prova"]
         sources = tmp_path / "Input"
         sources.mkdir()
         email = "mario.rossi@example.test"
@@ -91,7 +89,6 @@ def test_portable_zip(tmp_path):
         spreadsheet.active.append([email])
         spreadsheet.save(sources / "documento.xlsx")
 
-        access = {"project": "prova", "password": password}
         sent = None
         for path in sorted(sources.iterdir()):
             input_data = access | {"input": upload(path)}
@@ -113,7 +110,7 @@ def test_portable_zip(tmp_path):
 
         response = upload(folder / "Esempi" / "risposta-ai.md")
         result = post("restore", **access, input=response, sent=sent)
-        assert result["name"] == "risposta-ripristinata.md"
+        assert result["name"] == "risposta-ripristinata.txt"
         assert email in result["text"]
         assert result["altered"] == [["[email_1]", "[EMAIL_1]"]]
         post("close")

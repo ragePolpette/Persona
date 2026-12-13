@@ -2,7 +2,8 @@ import base64
 
 import pytest
 
-from persona import workflows
+from persona import desktop, workflows
+from persona.exceptions import InputError
 from persona.local_app import LocalPersona, RequestError
 from persona.vault import Vault
 
@@ -34,7 +35,7 @@ def test_local_review_round_trip_uses_existing_vault(tmp_path):
         "input": {"name": "risposta.md", "data": base64.b64encode(b"Scrivi a [email_2]. [EMAIL_99] [EMAIL_1]").decode()},
         "sent": {"text": masked["text"]},
     })
-    assert result["name"] == "risposta-ripristinata.md"
+    assert result["name"] == "risposta-ripristinata.txt"
     assert result["text"] == "Scrivi a lucia@example.test. [EMAIL_99] [EMAIL_1]"
     assert result["altered"] == [("[email_2]", "[EMAIL_2]")]
     assert result["unknown"] == ["[EMAIL_99]"]
@@ -45,7 +46,7 @@ def test_local_review_round_trip_uses_existing_vault(tmp_path):
 
 def test_blocked_mask_leaves_the_vault_unchanged(tmp_path, monkeypatch):
     app = LocalPersona(tmp_path)
-    access = {"project": "demo", "password": "test"}
+    access = {"project": "demo", "password": "prova con frase lunga"}
     app.create(access)
     vault_file = tmp_path / "demo.vault"
     before = vault_file.read_bytes()
@@ -67,7 +68,7 @@ def test_blocked_mask_leaves_the_vault_unchanged(tmp_path, monkeypatch):
 
 def test_mask_rejects_written_file_that_loses_an_approved_placeholder(tmp_path, monkeypatch):
     app = LocalPersona(tmp_path)
-    access = {"project": "demo", "password": "test"}
+    access = {"project": "demo", "password": "prova con frase lunga"}
     app.create(access)
     vault_file = tmp_path / "demo.vault"
     before = vault_file.read_bytes()
@@ -84,13 +85,51 @@ def test_mask_rejects_written_file_that_loses_an_approved_placeholder(tmp_path, 
     assert vault_file.read_bytes() == before
 
 
+def test_restore_needs_the_registered_reference(tmp_path):
+    app = LocalPersona(tmp_path)
+    access = {"project": "demo", "password": "prova con frase lunga"}
+    app.create(access)
+    draft = access | {"input": {"text": "Scrivere a contatto@example.test."}}
+    review = app.review(draft)
+    masked = app.mask(draft | {"review": review["review"]})
+    reply = access | {"input": {"text": "Contatto: [EMAIL_1]"}}
+    with pytest.raises(InputError, match="export registrato"):
+        app.restore(reply)
+    with pytest.raises(InputError, match="export registrato"):
+        app.restore(reply | {"sent": {"text": masked["text"] + " "}})
+    assert app.restore(reply | {"sent": {"text": masked["text"]}})["text"] == "Contatto: contatto@example.test"
+
+
+def test_new_desktop_projects_require_a_passphrase(tmp_path):
+    app = LocalPersona(tmp_path)
+    with pytest.raises(InputError, match="15"):
+        app.create({"project": "demo", "password": "breve"})
+    assert not list(tmp_path.iterdir())
+
+
+def test_local_session_expires_and_can_be_revoked(tmp_path, monkeypatch):
+    now = 100
+    monkeypatch.setattr(desktop, "monotonic", lambda: now)
+    with desktop.LocalServer(LocalPersona(tmp_path)) as server:
+        headers = {"Host": server.host, "Origin": server.origin, "Authorization": f"Bearer {server.token}"}
+        assert server.authorize(headers)
+        now += desktop.SESSION_IDLE_SECONDS
+        assert not server.authorize(headers)
+    with desktop.LocalServer(LocalPersona(tmp_path)) as server:
+        monkeypatch.setattr(server, "shutdown", lambda: None)
+        headers = {"Host": server.host, "Origin": server.origin, "Authorization": f"Bearer {server.token}"}
+        assert server.authorize(headers)
+        server.close_from_request({})
+        assert not server.authorize(headers)
+
+
 def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast_kdf):
     pdf = pytest.importorskip("pymupdf")
     with pdf.open() as original:
         original.new_page().insert_text((40, 55), "Scrivi a contatto@example.test", fontsize=12)
         data = base64.b64encode(original.tobytes()).decode("ascii")
     app = LocalPersona(tmp_path)
-    access = {"project": "demo", "password": "test"}
+    access = {"project": "demo", "password": "prova con frase lunga"}
     assert app.create(access)["pdfOutput"] is True
     draft = access | {"input": {"name": "documento.pdf", "data": data}}
     txt_review = app.review(draft)
@@ -108,7 +147,10 @@ def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast
         modified = base64.b64encode(exported.tobytes()).decode("ascii")
         rectangle = exported[0].rect
 
-    restored = app.restore(access | {"input": {"name": "modificato.pdf", "data": modified}})
+    restored = app.restore(access | {
+        "input": {"name": "modificato.pdf", "data": modified},
+        "sent": {"name": result["name"], "data": result["data"]},
+    })
     assert restored["name"] == "risposta-ripristinata.pdf"
     assert restored["text"] is None and restored["count"] == 1
     with pdf.open(stream=base64.b64decode(restored["data"])) as output:

@@ -27,26 +27,40 @@ function node(tag, value) {
 }
 
 function localTransport() {
-  const key = "persona-local-session";
-  const openingToken = location.hash.slice(1);
-  if (openingToken) {
-    sessionStorage.setItem(key, openingToken);
-    history.replaceState(null, "", "/");
-  }
+  let token = location.hash.slice(1);
+  if (token) history.replaceState(null, "", "/");
+  sessionStorage.removeItem("persona-local-session"); // Clean a token left by older versions in this tab.
+  let lockTimer;
   return async (operation, payload) => {
-    const response = await fetch("/api/" + operation, {
-      method: "POST",
-      headers: {"Content-Type": "application/json", Authorization: "Bearer " + sessionStorage.getItem(key)},
-      body: JSON.stringify(payload),
-      cache: "no-store",
-    });
+    clearTimeout(lockTimer);
+    let response;
+    try {
+      response = await fetch("/api/" + operation, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", Authorization: "Bearer " + token},
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      });
+    } catch (error) {
+      token = "";
+      lockScreen();
+      throw error;
+    }
     const data = await response.json();
+    if (operation === "close" || response.status === 403) {
+      token = "";
+      lockScreen();
+    } else {
+      lockTimer = setTimeout(() => {
+        token = "";
+        lockScreen();
+      }, 300_000);
+    }
     if (!response.ok) {
       const error = new Error(data.error);
       error.status = response.status;
       throw error;
     }
-    if (operation === "close") sessionStorage.removeItem(key);
     return data;
   };
 }
@@ -88,6 +102,22 @@ function resetReview() {
   $("review-warnings").replaceChildren();
   show("entry");
   showFeedback("");
+}
+
+function clearPasswords() {
+  for (const id of ["password", "new-password", "repeat-password"]) $(id).value = "";
+}
+
+function lockScreen() {
+  state.closed = true;
+  state.last = null;
+  state.file = null;
+  clearPasswords();
+  for (const id of ["input-text", "input-file", "reference-file"]) $(id).value = "";
+  if ($("new-dialog").open) $("new-dialog").close();
+  resetReview();
+  waiting(false);
+  showFeedback("Persona è bloccata. Riaprila dal launcher per continuare.", "success");
 }
 
 function useProjects(data, selected = $("project").value) {
@@ -206,6 +236,7 @@ function updateReference() {
 async function operationPayload() {
   const project = $("project").value;
   const password = $("password").value;
+  if (!demo) $("password").value = "";
   if (!project) throw new Error("Scegli un progetto o creane uno.");
   if (!password) throw new Error("Inserisci la password del vault.");
   if (state.input === "file" && !state.file) throw new Error("Scegli un file da elaborare.");
@@ -485,7 +516,6 @@ $("new-form").addEventListener("submit", async event => {
   try {
     const data = await request("create", {project, password});
     useProjects(data, project);
-    $("password").value = password;
     dialog.close();
     updateReference();
     resetReview();
@@ -493,20 +523,22 @@ $("new-form").addEventListener("submit", async event => {
     feedback.textContent = error.message;
     feedback.hidden = false;
   } finally {
+    clearPasswords();
     $("create").disabled = $("cancel").disabled = false;
     $("create").textContent = "Crea progetto";
     waiting(false);
   }
 });
 dialog.addEventListener("cancel", event => { if (state.busy) event.preventDefault(); });
+dialog.addEventListener("close", clearPasswords);
+window.addEventListener("pagehide", clearPasswords);
 
 $("close").addEventListener("click", () => work("Chiusura di Persona…", async () => {
-  await request("close", {});
-  state.closed = true;
-  state.last = null;
-  $("password").value = "";
-  setMode("mask");
-  showFeedback("Persona è chiusa. Puoi chiudere questa scheda.", "success");
+  try {
+    await request("close", {});
+  } finally {
+    lockScreen();
+  }
 }));
 
 function setDemoScenario(scenario) {
