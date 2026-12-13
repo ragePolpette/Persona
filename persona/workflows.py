@@ -13,6 +13,7 @@ from pathlib import Path
 from persona.documents import Document, PdfExportDocument, TextDocument, open_document
 from persona.edits import Edit
 from persona.engine import Analysis, AnonymizeResult, Leak, analyze, apply, verify
+from persona.pdf_invoice import invoice_terms
 from persona.restore import RestoreReport, placeholders_in, restore_segments
 from persona.vault import GlossaryTerm, Vault
 
@@ -21,7 +22,16 @@ def review_document(
     document: Document, vault: Vault, *, extra_terms: Iterable[str] = ()
 ) -> Analysis:
     original = vault.glossary
-    vault.glossary = [*original, *(GlossaryTerm(term=term, kind="ALTRO") for term in extra_terms)]
+    glossary = [*original, *(GlossaryTerm(term=term, kind="ALTRO") for term in extra_terms)]
+    if document.path.suffix.lower() == ".pdf":
+        seen = {form.casefold() for term in glossary for form in term.all_forms}
+        for segment in document.segments:
+            for term in invoice_terms(segment.text):
+                key = term.term.casefold()
+                if key not in seen:
+                    glossary.append(term)
+                    seen.add(key)
+    vault.glossary = glossary
     try:
         return analyze(document.segments, vault)
     finally:

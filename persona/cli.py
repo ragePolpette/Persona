@@ -469,7 +469,7 @@ def restore(
 ) -> None:
     """Put the original values back into the AI's output."""
     opened = _open(project, vault)
-    document = open_document(file)
+    document = open_document(file, pdf_restore=True)
     edits, report = restore_document(document, opened, sent=open_document(sent) if sent else None)
     target = out or file.with_name(f"{file.stem}.restored{document.output_suffix}")
     document.write(target, edits)

@@ -26,9 +26,11 @@ Il menu di Persona elenca TXT, MD, DOCX, XLSX e PDF con testo estraibile.
 TXT, MD, DOCX e XLSX mantengono il formato. Da PDF si ottiene un TXT.
 Per provare l'esportazione impaginata, esegui "Attiva PDF sperimentale.cmd".
 La prima attivazione scarica PyMuPDF da PyPI e verifica il pacchetto. Il motore
-è disponibile con licenza AGPLv3 o commerciale. Riapri Persona, scegli un PDF
-con testo e seleziona "PDF impaginato · sperimentale". L'elaborazione avviene
+è disponibile con licenza AGPLv3 o commerciale. Riapri Persona e scegli un PDF
+con testo. "PDF impaginato · sperimentale" è selezionato. L'elaborazione avviene
 offline. L'export è pensato per PDF nativi semplici.
+Per ripristinare i segnaposto di un PDF, carica quel PDF nella scheda
+Ripristina dello stesso progetto. Scaricherai il documento ripristinato in PDF.
 Controlla il risultato e gli avvisi di Word ed Excel prima di condividerlo.
 Gli originali Office e PDF sono lavorati in una cartella temporanea locale,
 rimossa alla fine dell'operazione. I file scaricati restano nella destinazione
