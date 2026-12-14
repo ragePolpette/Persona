@@ -8,7 +8,7 @@
 
 ## Esecuzione su Windows
 
-Servono il clone di Persona e una portable Windows x64 con ripristino PDF→PDF. Estrai la portable, esegui `Attiva PDF sperimentale.cmd` e, dalla radice del clone, avvia lo script con il Python incluso nella portable. L'attivazione iniziale scarica PyMuPDF. Il benchmark funziona offline.
+Servono il clone di Persona e una portable Windows x64 con ripristino PDF→PDF. Estrai la portable e, dalla radice del clone, avvia lo script con il Python incluso nella portable: PyMuPDF è già incluso. Il benchmark funziona offline.
 
 ```powershell
 & 'C:\Percorso\Persona\runtime\python.exe' -B .\benchmarks\run.py --json .\benchmark-windows.json
@@ -22,7 +22,7 @@ In un ambiente virtuale con CPython 3.11 o successivo, usa una wheel **approvata
 
 ```sh
 python -m pip install --no-index --no-deps /percorso/persona_anon_core-0.1.0-cp312-cp312-linux_x86_64.whl
-python -m pip install -e ".[pdf-export]"
+python -m pip install -e .
 python benchmarks/run.py --json benchmark-local.json
 ```
 

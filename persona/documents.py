@@ -62,7 +62,7 @@ class PdfExportDocument:
             from persona_pdf import PdfExportError, PdfSource
             from persona_pdf.restore import PdfRestoreSource
         except ImportError as exc:
-            raise InputError('Experimental PDF export requires pip install ".[pdf-export]".') from exc
+            raise InputError("PDF export requires PyMuPDF; reinstall Persona with its standard dependencies.") from exc
         self.path = path
         self._restoring = restoring
         self.warnings: list[str] = []
@@ -186,7 +186,7 @@ def _read_pdf_pages(path: Path, *, warn_about_images: bool = True) -> tuple[list
         from pdfminer.high_level import extract_pages
         from pdfminer.layout import LAParams, LTContainer, LTImage, LTItem, LTTextContainer
     except ImportError as exc:
-        raise InputError('PDF support needs the pdf extra. From the Persona source directory, run: python -m pip install ".[pdf]"') from exc
+        raise InputError("PDF support requires pdfminer.six; reinstall Persona with its standard dependencies.") from exc
 
     def page_content(items: Iterable[LTItem]) -> Iterator[LTTextContainer | LTImage]:
         for item in items:

@@ -1,4 +1,4 @@
-"""Experimental, local PDF rewriting with no dependency on Persona or its vault."""
+"""Local PDF rewriting with no dependency on Persona or its vault."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def _lines(page: pdf.Page) -> list[_Line]:
     for block in page.get_text("rawdict", flags=_TEXT_FLAGS)["blocks"]:
         for line in block["lines"]:
             if line["wmode"] != 0 or any(abs(a - b) > 0.001 for a, b in zip(line["dir"], (1, 0), strict=True)):
-                raise PdfExportError("Rotated or vertical text is outside the experimental PDF export.")
+                raise PdfExportError("Rotated or vertical text is outside the supported PDF export.")
             glyphs = tuple(
                 _Glyph(char["c"], char["bbox"], char["origin"], span["size"], span["color"])
                 for span in line["spans"]
@@ -76,7 +76,7 @@ def _lines(page: pdf.Page) -> list[_Line]:
 
 def _check_page(page: pdf.Page, lines: list[_Line]) -> tuple[pdf.Rect, ...]:
     if page.rotation:
-        raise PdfExportError("Rotated pages are outside the experimental PDF export.")
+        raise PdfExportError("Rotated pages are outside the supported PDF export.")
     if page.get_xobjects():
         raise PdfExportError("Pages with nested graphics require manual review.")
     if page.first_annot is not None:
@@ -250,12 +250,12 @@ class PdfSource:
             if not source.is_pdf or source.is_repaired or not source.page_count or source.xref_get_key(-1, "Encrypt")[0] != "null":
                 raise PdfExportError("Export requires an intact, unlocked PDF.")
             if source.is_form_pdf or source.get_sigflags() > 0 or source.get_ocgs():
-                raise PdfExportError("PDF forms, signatures and layers are outside the experimental export.")
+                raise PdfExportError("PDF forms, signatures and layers are outside the supported PDF export.")
             for page in source:
                 try:
                     pixels += math.ceil(page.rect.width * _DPI / 72) * math.ceil(page.rect.height * _DPI / 72)
                     if pixels > _MAX_PIXELS:
-                        raise PdfExportError("The PDF exceeds the experimental export size limit.")
+                        raise PdfExportError("The PDF exceeds the PDF export size limit.")
                     lines = _lines(page)
                     images = _check_page(page, lines)
                     text = "".join(line.text for line in lines)

@@ -212,11 +212,15 @@ _STATUS_EXIT = {"blocked": 2, "incomplete": 4, "error": 1}
 def anonymize(
     path: Path | None = typer.Argument(None, exists=True, help="File, or directory of files, to anonymize."),
     out: Path | None = typer.Option(
-        None, "--out", "-o", help="Default: a neutral .anon filename (.txt for PDFs). A directory for a directory input."
+        None, "--out", "-o", help="Default: a neutral .anon filename. A directory for a directory input."
     ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Only show what would be masked."),
     force: bool = typer.Option(False, "--force", help="Write the file despite leaks or incomplete verification."),
-    pdf_output: bool = typer.Option(False, "--pdf-output", help="Experimental: keep a searchable PDF for compatible PDF inputs."),
+    pdf_output: bool | None = typer.Option(
+        None,
+        "--pdf-output/--txt-output",
+        help="PDF inputs keep a searchable PDF by default; use --txt-output to export text instead.",
+    ),
     review: bool = typer.Option(False, "--review", help="Go through each detection before masking."),
     exclude: list[str] = typer.Option([], "--exclude", "-x", help="Do not mask this exact text (this time only)."),
     recursive: bool = typer.Option(False, "--recursive", "-r", help="With a directory: include subdirectories."),
@@ -267,7 +271,10 @@ def anonymize(
             reports.append(FileReport(str(source), "skipped", error=f"unsupported file type '{source.suffix}'"))
             continue
         try:
-            document = loaded.get(source) or open_document(source, pdf_output=pdf_output)
+            effective_pdf_output = (
+                source.suffix.lower() == ".pdf" and pdf_output is not False and not to_stdout and not force
+            )
+            document = loaded.get(source) or open_document(source, pdf_output=effective_pdf_output)
         except InputError as exc:
             if not is_dir:
                 raise

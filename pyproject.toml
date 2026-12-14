@@ -15,14 +15,17 @@ dependencies = [
   "cryptography>=44.0",
   "argon2-cffi>=23.1",
   "lxml>=5.0",
+  "pdfminer.six==20260107",
+  "PyMuPDF>=1.26.6,<2",
 ]
 
 [project.optional-dependencies]
-pdf = ["pdfminer.six==20260107"]
-pdf-export = ["pdfminer.six==20260107", "PyMuPDF>=1.26.6,<2"]
+# PDF support is a standard feature; these extras remain as no-op aliases so
+# existing install commands such as `pip install ".[pdf-export]"` keep working.
+pdf = []
+pdf-export = []
 dev = [
   "pytest>=8.3,<9.0",
-  "pdfminer.six==20260107",
   "reportlab>=4.2,<5.0",
   "python-docx>=1.1,<2.0",
   "openpyxl>=3.1,<4.0",

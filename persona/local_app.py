@@ -93,7 +93,6 @@ class LocalPersona:
 
     def projects(self) -> dict:
         pdf_output = find_spec("pymupdf") is not None
-        portable = Path(__file__).resolve().parents[1].joinpath("enable_pdf.py").is_file()
         return {
             "projects": sorted(
                 (path.stem for path in self.folder.glob("*.vault") if path.is_file() and not path.is_symlink()),
@@ -102,10 +101,7 @@ class LocalPersona:
             "location": str(self.folder),
             "formats": [suffix[1:].upper() for suffix in SUPPORTED_SUFFIXES],
             "pdfOutput": pdf_output,
-            "pdfSetup": "" if pdf_output else (
-                "Per scaricare il PDF impaginato, esegui «Attiva PDF sperimentale.cmd» e riapri Persona."
-                if portable else "Per scaricare il PDF impaginato, installa l’extra pdf-export e riapri Persona."
-            ),
+            "pdfSetup": "" if pdf_output else "Il PDF impaginato richiede PyMuPDF: reinstalla Persona con le dipendenze standard e riaprila.",
         }
 
     def _project(self, payload: dict, *, create: bool = False) -> tuple[Path, str]:

@@ -11,7 +11,7 @@ python scripts/build_portable.py --core-wheel path/to/persona_anon_core-0.1.0-cp
 
 Gli output sono `dist/Persona-mockup.html` e `dist/Persona-Windows-x64.zip`. La build richiede la wheel compilata approvata del motore, scarica il runtime ufficiale Windows x64 e le wheel bloccate in `scripts/portable-windows.lock`. Con una cache che contiene lo ZIP del runtime e una cartella di wheel, passa `--cache <cartella> --wheelhouse <cartella>` per assemblare il pacchetto offline.
 
-Su Windows estrai tutto e apri `Avvia Persona.cmd`. Il browser predefinito apre la UI su un indirizzo loopback con una porta assegnata all'avvio. **Blocca e chiudi** revoca la sessione e ferma il processo. L'inattività porta allo stesso blocco dopo cinque minuti. La cartella dei vault coincide con quella della CLI, sotto `~/.persona/projects` o `PERSONA_HOME/projects`. I documenti di prova sono in `Esempi`. Per avviare la UI dal sorgente, installa la wheel approvata del motore per il tuo sistema e `.[pdf]` e lancia `python -m persona.desktop`.
+Su Windows estrai tutto e apri `Avvia Persona.cmd`. Il browser predefinito apre la UI su un indirizzo loopback con una porta assegnata all'avvio. **Blocca e chiudi** revoca la sessione e ferma il processo. L'inattività porta allo stesso blocco dopo cinque minuti. La cartella dei vault coincide con quella della CLI, sotto `~/.persona/projects` o `PERSONA_HOME/projects`. I documenti di prova sono in `Esempi`. Per avviare la UI dal sorgente, installa la wheel approvata del motore per il tuo sistema e Persona con le dipendenze standard, poi lancia `python -m persona.desktop`.
 
 ## Confini del backend
 
