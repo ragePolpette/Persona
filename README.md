@@ -18,6 +18,16 @@ Estrai l'intero ZIP e apri `Avvia Persona.cmd`. Si apre il browser predefinito s
 
 Persona chiede la password per ogni operazione sul vault e svuota il campo dopo l'uso. **Blocca e chiudi** revoca la sessione locale. L'app si blocca dopo cinque minuti senza richieste. Se un agente ha accesso al PC, eseguilo con un account o in una sandbox separati e dagli la sola copia mascherata.
 
+## Windows installabile
+
+`Persona-Setup-Windows-x64.exe` installa Persona per l'utente corrente e aggiunge **Invia a → Persona per AI** in Esplora file. Su Windows 11 il menu **Invia a** è sotto **Mostra altre opzioni**. Seleziona un file, indica un progetto esistente e inserisci la password. Persona salva la copia verificata in `%LOCALAPPDATA%\Persona\AI` e copia il percorso negli appunti. Conserva quella copia per il ripristino. La disinstallazione rimuove il collegamento.
+
+Per compilare il setup su Windows usa Inno Setup 6.3 o successivo e la stessa wheel approvata della portable.
+
+```powershell
+python scripts/build_installer.py --iscc "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" --core-wheel path/to/persona_anon_core-0.1.0-cp313-cp313-win_amd64.whl
+```
+
 ## Esecuzione dal sorgente
 
 Installa la wheel approvata per il Python e il sistema in uso, poi installa Persona in un ambiente virtuale. Il supporto PDF è incluso nelle dipendenze standard.

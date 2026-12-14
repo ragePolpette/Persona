@@ -92,6 +92,72 @@ def test_safety_check_blocks_output_when_something_is_left(tmp_path: Path, monke
     assert forced.exit_code == 0 and len(list(tmp_path.glob("*.anon.txt"))) == 1
 
 
+def test_share_copies_only_the_export_path_and_supports_restore(tmp_path, monkeypatch) -> None:
+    source = tmp_path / "Mario Rossi & riservato.txt"
+    original = "Contatto: mario.rossi@example.test"
+    source.write_text(original, encoding="utf-8")
+    local_data = tmp_path / "Dati locali"
+    destination = local_data / "Persona" / "AI"
+    monkeypatch.setenv("LOCALAPPDATA", str(local_data))
+    copied = []
+    monkeypatch.setattr(cli, "copy_path_to_clipboard", copied.append)
+    assert run("init", "-p", "lavoro").exit_code == 0
+
+    result = run_with_input("lavoro\n", "share", "--copy-path", "--", str(source))
+    assert result.exit_code == 0, result.output
+    (export,) = destination.iterdir()
+    assert export.name.startswith("persona-") and export.name.endswith(".anon.txt")
+    assert copied == [export] and result.output.splitlines()[-1] == str(export)
+    assert export.read_text(encoding="utf-8") == "Contatto: [EMAIL_1]"
+    assert source.read_text(encoding="utf-8") == original
+
+    response = tmp_path / "risposta.txt"
+    response.write_text("Risposta a [EMAIL_1]", encoding="utf-8")
+    assert run("restore", str(response), "--sent", str(export), "-p", "lavoro").exit_code == 0
+    assert (tmp_path / "risposta.restored.txt").read_text(encoding="utf-8") == "Risposta a mario.rossi@example.test"
+
+
+def test_share_does_not_publish_or_copy_an_export_with_leaks(tmp_path, monkeypatch) -> None:
+    from persona import workflows
+
+    source = tmp_path / "privato.txt"
+    source.write_text("Contatto: mario.rossi@example.test", encoding="utf-8")
+    destination = tmp_path / "AI"
+    assert run("init", "-p", "lavoro").exit_code == 0
+    real_apply = workflows.apply
+
+    def leaky_apply(analysis, vault):
+        for span in analysis.spans:
+            span.approved = False
+        return real_apply(analysis, vault)
+
+    monkeypatch.setattr(workflows, "apply", leaky_apply)
+    monkeypatch.setattr(cli, "copy_path_to_clipboard", lambda _: pytest.fail("A blocked path reached the clipboard."))
+
+    result = run("share", str(source), "-p", "lavoro", "--out-dir", str(destination), "--copy-path")
+
+    assert result.exit_code == 2, result.output
+    assert not destination.exists()
+
+
+def test_share_defaults_to_a_searchable_pdf(tmp_path) -> None:
+    pymupdf = pytest.importorskip("pymupdf")
+    source = tmp_path / "riservato.pdf"
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((40, 60), "Contatto: mario.rossi@example.test")
+        pdf.save(source)
+    assert run("init", "-p", "lavoro").exit_code == 0
+
+    result = run("share", str(source), "-p", "lavoro", "--out-dir", str(tmp_path / "AI"))
+
+    assert result.exit_code == 0, result.output
+    export = Path(result.output.strip())
+    assert export.suffix == ".pdf"
+    with pymupdf.open(export) as pdf:
+        assert pdf[0].get_text().strip() == "Contatto: [EMAIL_1]"
+
+
 def test_glossary_via_cli(tmp_path: Path) -> None:
     doc = tmp_path / "a.txt"
     doc.write_text("Ne parla Giulia Marchetti con Cooperativa Il Girasole.", encoding="utf-8")
