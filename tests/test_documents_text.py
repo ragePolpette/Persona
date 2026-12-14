@@ -48,7 +48,11 @@ def test_pdf_with_unextractable_pages_has_incomplete_verification(tmp_path: Path
     pdf.save()
     runner = CliRunner()
     assert runner.invoke(cli.app, ["init", "-p", "pdf"]).exit_code == 0
-    blocked = runner.invoke(cli.app, ["anonymize", str(path), "-p", "pdf"])
+    pdf_blocked = runner.invoke(cli.app, ["anonymize", str(path), "-p", "pdf"])
+    assert pdf_blocked.exit_code == 1 and "Page 2:" in pdf_blocked.output
+    assert not list(tmp_path.glob("*.anon.pdf"))
+
+    blocked = runner.invoke(cli.app, ["anonymize", str(path), "-p", "pdf", "--txt-output"])
     assert blocked.exit_code == 4 and "page 2" in blocked.output
     assert not list(tmp_path.glob("*.anon.txt"))
 
