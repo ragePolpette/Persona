@@ -37,4 +37,11 @@ Gli originali Office e PDF sono lavorati in una cartella temporanea locale,
 rimossa alla fine dell'operazione. I file scaricati restano nella destinazione
 scelta dal browser. I dati copiati finiscono negli appunti di Windows.
 
+Per passare un file a un agente, apri una volta "Aggiungi Persona a Invia a.cmd".
+In Esplora file, fai clic destro sul file e scegli Invia a > Persona per AI.
+Su Windows 11, apri prima Mostra altre opzioni. Scegli un progetto esistente e
+digita la password del vault. Incolla nell'agente il percorso copiato da Persona.
+La copia verificata rimane in %LOCALAPPDATA%\Persona\AI. Conservala per il
+ripristino. Se sposti la portable, aggiungi di nuovo la voce a Invia a.
+
 Per usare la CLI dalla stessa cartella, esegui persona.cmd --help.

@@ -104,6 +104,9 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
         (staging / "persona.cmd").write_bytes(
             b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B -m persona.cli %*\r\n'
         )
+        (staging / "Aggiungi Persona a Invia a.cmd").write_bytes(
+            b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B "%~dp0app\\send_to.py" install\r\n'
+        )
         (staging / "Attiva PDF sperimentale.cmd").write_bytes(
             b'@echo off\r\nsetlocal\r\n"%~dp0runtime\\python.exe" -B "%~dp0app\\enable_pdf.py"\r\n'
             b'set "result=%ERRORLEVEL%"\r\npause\r\nexit /b %result%\r\n'

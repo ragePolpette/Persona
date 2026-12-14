@@ -4,6 +4,7 @@ import functools
 import getpass
 import json
 import os
+import shutil
 import sys
 import tempfile
 import warnings
@@ -21,6 +22,7 @@ from persona.placeholders import KINDS
 from persona.project_files import projects_folder
 from persona.review import run_review
 from persona.vault import Vault, validate_new_password
+from persona.windows import copy_path_to_clipboard
 from persona.workflows import exclude_values, mask_document, restore_passive_document, review_document
 
 app = typer.Typer(
@@ -460,6 +462,51 @@ def _passes_safety_check(leaks: list[Leak], force: bool, say, report: FileReport
         say(f"  {leak.text!r}  ({leak.reason})", err=True)
     say("Add the names to the glossary (persona glossary add) and retry, or use --force.", err=True)
     return False
+
+
+@app.command()
+@_guard
+def share(
+    path: Path = typer.Argument(..., exists=True, dir_okay=False, help="Local file to prepare for an AI."),
+    out_dir: Path | None = typer.Option(None, "--out-dir", file_okay=False, help="Folder visible to the agent."),
+    copy_path: bool = typer.Option(False, "--copy-path", help="Copy only the export path to the Windows clipboard."),
+    project: str | None = ProjectOption,
+    vault: Path | None = VaultOption,
+) -> None:
+    """Prepare a verified, reversible copy and print its path."""
+    document = open_document(path)
+    if project is None and vault is None:
+        project = typer.prompt("Progetto Persona")
+    opened = _open(project, vault)
+    if out_dir is None:
+        local_data = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share")
+        out_dir = local_data / "Persona" / "AI"
+    out_dir = out_dir.resolve()
+
+    try:
+        # Verification may reject the first render. Keep it out of the agent's folder.
+        with tempfile.TemporaryDirectory(prefix="persona-share-") as private:
+            target = Path(private) / f"persona-{uuid4().hex}.anon{document.output_suffix}"
+            report = _anonymize_document(
+                path, document, target, opened, dry_run=False, force=False,
+                review=False, excluded=set(), to_stdout=False, into_directory=False,
+                say=lambda *_args, **_kwargs: None,
+            )
+            if report.status != "written":
+                typer.echo("Export bloccato. Apri il file in Persona per verificare le segnalazioni.", err=True)
+                raise typer.Exit(code=_STATUS_EXIT[report.status])
+
+            out_dir.mkdir(parents=True, exist_ok=True)
+            export = out_dir / target.name
+            with tempfile.TemporaryDirectory(dir=out_dir, prefix=".persona-publish-") as publish:
+                ready = shutil.copyfile(target, Path(publish) / target.name)
+                os.replace(ready, export)
+    except OSError as exc:
+        raise InputError("Impossibile scrivere la copia da condividere.") from exc
+
+    typer.echo(str(export))
+    if copy_path:
+        copy_path_to_clipboard(export)
 
 
 @app.command("verify")

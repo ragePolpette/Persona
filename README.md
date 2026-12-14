@@ -18,6 +18,8 @@ Estrai l'intero ZIP e apri `Avvia Persona.cmd`. Si apre il browser predefinito s
 
 Persona chiede la password per ogni operazione sul vault e svuota il campo dopo l'uso. **Blocca e chiudi** revoca la sessione locale. L'app si blocca dopo cinque minuti senza richieste. Se un agente ha accesso al PC, eseguilo con un account o in una sandbox separati e dagli la sola copia mascherata.
 
+Per passare un percorso locale a Codex o Claude, avvia una volta `Aggiungi Persona a Invia a.cmd`. Fai clic destro sul file in Esplora file, scegli **Invia a → Persona per AI**, poi indica il progetto e inserisci la password. Su Windows 11 il menu **Invia a** si trova sotto **Mostra altre opzioni**. Se l'export supera i controlli, Persona salva la copia in `%LOCALAPPDATA%\Persona\AI` e copia il suo percorso negli appunti. Conserva quella copia per il ripristino. Se sposti la portable, esegui di nuovo lo script per aggiornare il collegamento.
+
 ## Esecuzione dal sorgente
 
 Installa la wheel approvata per il Python e il sistema in uso, poi installa Persona in un ambiente virtuale. L'extra `pdf` attiva l'estrazione dai PDF.
