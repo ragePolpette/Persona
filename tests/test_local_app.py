@@ -1,11 +1,14 @@
 import base64
+from io import BytesIO
 
 import pytest
+from pdfminer.high_level import extract_text
 
 from persona import desktop, workflows
 from persona.exceptions import InputError
 from persona.local_app import LocalPersona, RequestError
 from persona.vault import Vault
+from tests.pdf_fixtures import add_text, build, page_sizes, text
 
 
 def test_local_review_round_trip_uses_existing_vault(tmp_path):
@@ -124,10 +127,8 @@ def test_local_session_expires_and_can_be_revoked(tmp_path, monkeypatch):
 
 
 def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast_kdf):
-    pdf = pytest.importorskip("pymupdf")
-    with pdf.open() as original:
-        original.new_page().insert_text((40, 55), "Scrivi a contatto@example.test", fontsize=12)
-        data = base64.b64encode(original.tobytes()).decode("ascii")
+    original = build((595, 842, lambda pdf, height: text(pdf, height, 40, 55, "Scrivi a contatto@example.test")))
+    data = base64.b64encode(original).decode("ascii")
     app = LocalPersona(tmp_path)
     access = {"project": "demo", "password": "prova con frase lunga"}
     assert app.create(access)["pdfOutput"] is True
@@ -141,11 +142,9 @@ def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast
     result = app.mask(draft | {"review": review["review"]})
     assert result["name"] == "documento-mascherato.pdf"
     assert result["text"] is None and not result["warnings"]
-    with pdf.open(stream=base64.b64decode(result["data"])) as exported:
-        assert exported[0].get_text().strip() == "Scrivi a [EMAIL_1]"
-        exported[0].insert_text((40, 100), "Nota aggiunta dopo la mascheratura.", fontsize=12)
-        modified = base64.b64encode(exported.tobytes()).decode("ascii")
-        rectangle = exported[0].rect
+    exported = base64.b64decode(result["data"])
+    assert extract_text(BytesIO(exported)).strip() == "Scrivi a [EMAIL_1]"
+    modified = base64.b64encode(add_text(exported, 0, 40, 100, "Nota aggiunta dopo la mascheratura.")).decode("ascii")
 
     restored = app.restore(access | {
         "input": {"name": "modificato.pdf", "data": modified},
@@ -153,9 +152,9 @@ def test_local_pdf_export_requires_review_for_the_selected_format(tmp_path, fast
     })
     assert restored["name"] == "risposta-ripristinata.pdf"
     assert restored["text"] is None and restored["count"] == 1
-    with pdf.open(stream=base64.b64decode(restored["data"])) as output:
-        assert output[0].rect == rectangle
-        text = output[0].get_text()
-        assert "Scrivi a contatto@example.test" in text
-        assert "Nota aggiunta dopo la mascheratura." in text
-        assert "[EMAIL_1]" not in text
+    output = base64.b64decode(restored["data"])
+    assert page_sizes(output) == page_sizes(exported)
+    restored_text = extract_text(BytesIO(output))
+    assert "Scrivi a contatto@example.test" in restored_text
+    assert "Nota aggiunta dopo la mascheratura." in restored_text
+    assert "[EMAIL_1]" not in restored_text

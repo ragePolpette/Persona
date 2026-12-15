@@ -25,9 +25,9 @@ progetto, usa persona.cmd recover percorso\progetto.vault.bak -p recuperato.
 Il menu di Persona elenca TXT, MD, DOCX, XLSX e PDF con testo estraibile.
 Tutti mantengono il formato: da un PDF si ottiene un "PDF impaginato"
 ricercabile, già selezionato nell'interfaccia, oppure un TXT dal menu.
-PyMuPDF è incluso nella portable, senza attivazione né download; è disponibile
-con licenza AGPLv3 o commerciale. L'elaborazione avviene offline. L'export è
-pensato per PDF nativi semplici.
+Il supporto PDF è incluso, senza attivazione né download, e usa solo componenti
+con licenze permissive (elenco completo in THIRD_PARTY_NOTICES.txt).
+L'elaborazione avviene offline. L'export è pensato per PDF nativi semplici.
 Per ripristinare un PDF, caricalo nella scheda Ripristina dello stesso progetto.
 Se è stato modificato, indica anche la copia mascherata esatta. Persona blocca
 il ripristino di documenti con formule, collegamenti esterni o contenuti attivi.

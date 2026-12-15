@@ -36,12 +36,13 @@ jobs:
           import sys
           from zipfile import ZipFile
 
-          expected = {"persona/cli.py", "persona/web/index.html", "persona_pdf/__init__.py"}
+          expected = {"persona/cli.py", "persona/web/index.html", "persona_pdf/__init__.py", "persona_pdf/passive.py", "persona_pdf/restore.py"}
           with ZipFile(sys.argv[1]) as archive:
               names = set(archive.namelist())
               assert archive.testzip() is None
               assert expected <= names, expected - names
               assert not any(name.startswith("anon_core") or name.endswith((".whl", ".so", ".pyd")) for name in names)
+              assert not any(part in {"fitz", "pymupdf"} for name in names for part in name.lower().split("/"))
           PY
           python -m pip install --only-binary=:all: "${wheel[0]}" 'pytest>=8.3,<9'
           python -m pip check
@@ -50,9 +51,10 @@ jobs:
       - name: Test PDF functionality from the installed wheel
         run: |
           check_dir="$(mktemp -d "$RUNNER_TEMP/persona-wheel.XXXXXX")"
-          cp tests/test_pdf_export.py "$check_dir/"
+          mkdir "$check_dir/tests"
+          cp tests/__init__.py tests/pdf_fixtures.py tests/test_pdf_export.py "$check_dir/tests/"
           cd "$check_dir"
-          python -m pytest -q test_pdf_export.py
+          python -m pytest -q --noconftest tests/test_pdf_export.py
 
       - uses: actions/upload-artifact@v4
         with:

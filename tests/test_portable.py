@@ -19,6 +19,9 @@ from openpyxl import Workbook, load_workbook
 )
 def test_portable_zip(tmp_path):
     with ZipFile(os.environ["PERSONA_PORTABLE_ZIP"]) as archive:
+        names = archive.namelist()
+        assert "Persona/THIRD_PARTY_NOTICES.txt" in names
+        assert not any(part.lower() in {"fitz", "pymupdf"} for name in names for part in name.split("/"))
         archive.extractall(tmp_path / "Cartella con spazi")
     folder = tmp_path / "Cartella con spazi" / "Persona"
     python = folder / "runtime" / "python.exe"

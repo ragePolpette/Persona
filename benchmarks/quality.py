@@ -86,19 +86,39 @@ def make_xlsx(fields: list[list]) -> bytes:
     return document_xml("contatti.xlsx", XLSX_PART, replace_sheet)
 
 
-def make_pdf(lines: list[str], *, scan: bool) -> bytes:
-    import pymupdf
+def _base_font_text(value: str) -> str:
+    # The base-14 Helvetica cannot draw characters outside WinAnsi, such as a combining accent:
+    # they appear as a middle dot, exactly as with the PyMuPDF generator used before.
+    return "".join(char if char.encode("cp1252", "ignore") else "\u00b7" for char in value)
 
-    with pymupdf.open() as document:
-        page = document.new_page()
-        for index, value in enumerate(lines):
-            page.insert_text((48, 65 + index * 22), value, fontsize=11)
-        if scan:
-            with pymupdf.open() as scanned:
-                raster = scanned.new_page()
-                raster.insert_image(raster.rect, pixmap=page.get_pixmap())
-                return scanned.tobytes(no_new_id=True, deflate=True)
-        return document.tobytes(no_new_id=True, deflate=True)
+
+def make_pdf(lines: list[str], *, scan: bool) -> bytes:
+    import pypdfium2 as pdfium
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+
+    width, height = 595, 842
+    output = BytesIO()
+    pdf = canvas.Canvas(output, pagesize=(width, height), invariant=1)
+    for index, value in enumerate(lines):
+        pdf.setFont("Helvetica", 11)
+        pdf.drawString(48, height - (65 + index * 22), _base_font_text(value))
+    pdf.showPage()
+    pdf.save()
+    if not scan:
+        return output.getvalue()
+    document = pdfium.PdfDocument(output.getvalue())
+    try:
+        page = document[0]
+        image = page.render(scale=1, rev_byteorder=True).to_pil().convert("RGB")
+    finally:
+        document.close()
+    scanned = BytesIO()
+    pdf = canvas.Canvas(scanned, pagesize=(width, height), invariant=1)
+    pdf.drawImage(ImageReader(image), 0, 0, width=width, height=height)
+    pdf.showPage()
+    pdf.save()
+    return scanned.getvalue()
 
 
 def make_document(fixture: dict) -> bytes:
@@ -116,14 +136,29 @@ def make_document(fixture: dict) -> bytes:
     raise ValueError(f"Unknown fixture format: {file_format}")
 
 
+def pdf_lines(data: bytes) -> list[str]:
+    """Text lines of a single-page PDF, top to bottom and left to right."""
+    from pdfminer.high_level import extract_pages
+    from pdfminer.layout import LAParams, LTContainer, LTTextLineHorizontal
+
+    pages = list(extract_pages(BytesIO(data), laparams=LAParams(all_texts=True)))
+    if len(pages) != 1:
+        raise ValueError("Expected a single-page PDF.")
+
+    def walk(item):
+        for child in item:
+            if isinstance(child, LTTextLineHorizontal):
+                yield child
+            elif isinstance(child, LTContainer):
+                yield from walk(child)
+
+    found = sorted(walk(pages[0]), key=lambda line: (-round(line.y0, 1), line.x0))
+    return [line.get_text().rstrip("\n") for line in found]
+
+
 def read_lines(file_format: str, data: bytes) -> tuple[str, ...]:
     if file_format == "pdf":
-        import pymupdf
-
-        with pymupdf.open(stream=data, filetype="pdf") as document:
-            if len(document) != 1:
-                raise ValueError("Expected a single-page PDF.")
-            lines = document[0].get_text(sort=True).splitlines()
+        lines = pdf_lines(data)
     elif file_format == "docx":
         with ZipFile(BytesIO(data)) as package:
             root = ET.fromstring(package.read(DOCX_PART))

@@ -2,7 +2,7 @@
 
 Persona toglie i dati sensibili da un documento prima che tu lo passi a un'AI, e li rimette al loro posto nella risposta.
 
-Nomi, email, telefoni, indirizzi, codici fiscali, partite IVA e IBAN diventano segnaposto come `[persona_1]` o `[email_3]`. La corrispondenza tra segnaposto e valori reali resta in un vault cifrato sul tuo PC. Tutto avviene in locale: nessun documento lascia il dispositivo.
+Nomi, email, telefoni, indirizzi, codici fiscali, partite IVA e IBAN diventano segnaposto come `[PERSONA_1]` o `[EMAIL_3]`. La corrispondenza tra segnaposto e valori reali resta in un vault cifrato sul tuo PC. Tutto avviene in locale: nessun documento lascia il dispositivo.
 
 **[Prova la demo online](https://ragepolpette.github.io/Persona/)** · **[Scarica l'ultima versione](https://github.com/ragePolpette/Persona/releases/latest)** · [Benchmark](#benchmark) · [Licenza MIT](LICENSE)
 
@@ -86,4 +86,4 @@ Build della portable, del setup Windows (con la voce **Invia a → Persona per A
 
 ## Licenza
 
-Il codice di questo repository è distribuito con [licenza MIT](LICENSE). Il motore Anon Core è distribuito in forma compilata. L'export PDF usa [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright), disponibile con licenza AGPL o commerciale, incluso nelle versioni scaricabili.
+Il codice di questo repository è distribuito con [licenza MIT](LICENSE). Anche il motore Anon Core è MIT: viene distribuito in forma compilata e il suo sorgente non è pubblico. Tutte le altre dipendenze, incluse quelle per il PDF (pdfminer.six, PDFium tramite pypdfium2, Pillow, ReportLab), hanno licenze permissive: le versioni scaricabili contengono il file `THIRD_PARTY_NOTICES.txt` con i testi completi.
