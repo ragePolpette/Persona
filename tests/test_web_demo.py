@@ -102,6 +102,22 @@ def test_pages_build_is_static_and_uses_project_relative_assets(tmp_path):
     assert 'src="demo.js"' in page and 'href="app.css"' in page
     assert "connect-src https://api.example.test" in page
     assert 'href="https://example.test/Persona.zip"' in page
+    assert "Scarica Persona per Windows" in page
     assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
     with pytest.raises(ValueError):
         build("http://api.example.test", tmp_path)
+
+
+def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
+    build("https://api.example.test", tmp_path)
+    page = (tmp_path / "index.html").read_text()
+    assert "Codice sorgente e istruzioni" in page
+    assert "La versione Windows non è ancora scaricabile da qui" in page
+    assert 'href="https://github.com/ragePolpette/Persona"' in page
+    assert "Vai al repository su GitHub" in page
+    assert "Scarica Persona per Windows" not in page
+    assert "Prima di dare un documento a un'AI" in page
+    assert "Rivedi i dati rilevati" in page
+    assert "Gli importi restano visibili per scelta" in page
+    assert "Questa demo gira su un server con dati fittizi" in page
+    assert "@" not in page

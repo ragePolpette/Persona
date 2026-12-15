@@ -21,10 +21,11 @@
   </header>
   <main>
     <div class="demo">
-      <div><strong>Prova Persona</strong><small>Maschera e ripristina dati sintetici con il motore di Persona.</small></div>
+      <div><strong>Prova Persona</strong><small>Prima di dare un documento a un'AI, Persona sostituisce i dati sensibili con segnaposto. Poi rimette i valori veri nella risposta dell'AI. Qui lo provi con dati fittizi.</small></div>
       <label class="sr-only" for="example">Documento di esempio</label>
       <select id="example" disabled><option>Caricamento degli esempi…</option></select>
     </div>
+    <p><strong>1.</strong> Rivedi i dati rilevati &nbsp;·&nbsp; <strong>2.</strong> Maschera il documento &nbsp;·&nbsp; <strong>3.</strong> Ripristina la risposta dell'AI</p>
     <nav class="tabs" aria-label="Operazione">
       <button type="button" class="tab" id="mask-tab" aria-pressed="true" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c5-3 8-6 8-11V5l-8-3-8 3v6c0 5 3 8 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -48,7 +49,7 @@
           <div class="section-title"><h2 id="review-heading">Originale</h2><span id="format" class="format-tag"></span></div>
           <div id="source"></div>
           <h2 class="demo-section">Dati rilevati</h2>
-          <p id="review-description">Deseleziona i valori che vuoi lasciare visibili.</p>
+          <p id="review-description">Deseleziona i valori che vuoi lasciare visibili. Gli importi restano visibili per scelta: Persona maschera i dati che identificano persone e aziende, non i numeri del documento.</p>
           <ul id="review-warnings" class="notice warning" hidden></ul>
           <fieldset id="detections" class="detections" aria-label="Valori da mascherare"></fieldset>
           <div class="actions"><button id="apply" type="button" class="primary">Maschera documento <span aria-hidden="true">→</span></button></div>
@@ -66,6 +67,7 @@
         </section>
         <section id="restored" aria-labelledby="restored-heading" hidden>
           <h2>Risposta AI simulata</h2>
+          <p>È la risposta che un'AI darebbe lavorando sul documento mascherato: contiene i segnaposto, non i dati veri. Persona li sostituisce di nuovo con i valori originali.</p>
           <pre id="answer"></pre>
           <h2 id="restored-heading" class="demo-section" tabindex="-1">Risposta ripristinata</h2>
           <p id="restore-summary"></p>
@@ -78,12 +80,12 @@
         <section class="privacy" aria-labelledby="privacy-title">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
           <div><h2 id="privacy-title">Demo con dati sintetici</h2>
-          <p>Il server elabora gli esempi scelti e le selezioni della revisione. Puoi usare la versione Windows per elaborare i tuoi documenti sul tuo PC.</p></div>
+          <p>@PRIVACY_TEXT@</p></div>
         </section>
-        <section class="project" aria-labelledby="windows-title">
-          <div class="section-title"><h2 id="windows-title">Persona per Windows</h2></div>
-          <p>Usa Persona in locale con i tuoi documenti.</p>
-          <a class="secondary demo-link" href="@WINDOWS_URL@">@WINDOWS_LABEL@</a>
+        <section class="project" aria-labelledby="project-title">
+          <div class="section-title"><h2 id="project-title">@PROJECT_TITLE@</h2></div>
+          <p>@PROJECT_TEXT@</p>
+          <a class="secondary demo-link" href="@PROJECT_URL@">@PROJECT_LABEL@</a>
         </section>
       </aside>
     </div>

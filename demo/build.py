@@ -18,17 +18,38 @@ PERSONA_REPO = "https://github.com/ragePolpette/Persona"
 
 def build(api_origin: str, out: Path, windows_url: str | None = None) -> None:
     origin = validate_origin(api_origin)
-    windows_label = "Persona per Windows"
+    # Without a published Windows download the section must not promise one:
+    # it points to the source code and instructions on GitHub instead.
+    privacy_text = (
+        "Questa demo gira su un server con dati fittizi. Persona vero elabora "
+        "i documenti in locale, sul tuo PC: codice e istruzioni sono su GitHub."
+    )
+    project_title = "Codice sorgente e istruzioni"
+    project_text = (
+        "La versione Windows non è ancora scaricabile da qui: su GitHub trovi "
+        "il codice sorgente di Persona e le istruzioni per usarlo in locale "
+        "con i tuoi documenti."
+    )
+    project_label = "Vai al repository su GitHub"
     if windows_url:
         parsed = urlsplit(windows_url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("The Windows download link must use HTTPS.")
-        windows_label = "Scarica Persona per Windows"
+        privacy_text = (
+            "Questa demo gira su un server con dati fittizi. Persona vero elabora "
+            "i documenti in locale, sul tuo PC, con la versione Windows."
+        )
+        project_title = "Persona per Windows"
+        project_text = "Usa Persona in locale con i tuoi documenti."
+        project_label = "Scarica Persona per Windows"
     out.mkdir(parents=True, exist_ok=True)
     index = (SITE / "index.html").read_text(encoding="utf-8")
     index = index.replace("@API_ORIGIN@", html.escape(origin, quote=True))
-    index = index.replace("@WINDOWS_LABEL@", windows_label)
-    index = index.replace("@WINDOWS_URL@", html.escape(windows_url or PERSONA_REPO, quote=True))
+    index = index.replace("@PRIVACY_TEXT@", privacy_text)
+    index = index.replace("@PROJECT_TITLE@", project_title)
+    index = index.replace("@PROJECT_TEXT@", project_text)
+    index = index.replace("@PROJECT_LABEL@", project_label)
+    index = index.replace("@PROJECT_URL@", html.escape(windows_url or PERSONA_REPO, quote=True))
     (out / "index.html").write_text(index, encoding="utf-8")
     for folder, files in ((APP_ASSETS, ("app.css", "mark.svg")), (SITE, ("demo.css", "demo.js"))):
         for file in files:
