@@ -1,113 +1,89 @@
 # Persona
 
-Persona sostituisce i dati sensibili con segnaposto prima di condividere un documento, per esempio con un servizio AI. Può poi ripristinare i valori nella risposta o nel documento modificato usando il vault cifrato del progetto. Il motore usa regole deterministiche e la struttura dei documenti. Il mascheramento e il ripristino avvengono sul dispositivo, attraverso un'interfaccia nel browser locale o la CLI.
+Persona toglie i dati sensibili da un documento prima che tu lo passi a un'AI, e li rimette al loro posto nella risposta.
 
-[Benchmark](#benchmark) · [Demo web con esempi sintetici](demo/README.md) · [Licenza MIT](LICENSE)
+Nomi, email, telefoni, indirizzi, codici fiscali, partite IVA e IBAN diventano segnaposto come `[persona_1]` o `[email_3]`. La corrispondenza tra segnaposto e valori reali resta in un vault cifrato sul tuo PC. Tutto avviene in locale: nessun documento lascia il dispositivo.
+
+**[Prova la demo online](https://ragepolpette.github.io/Persona/)** · **[Scarica l'ultima versione](https://github.com/ragePolpette/Persona/releases/latest)** · [Benchmark](#benchmark) · [Licenza MIT](LICENSE)
 
 ![Interfaccia locale di Persona durante la revisione dei dati rilevati in un documento sintetico](docs/images/persona-revisione.svg)
 
-*Revisione dei dati rilevati prima del mascheramento, con dati sintetici di esempio.*
+*Revisione dei dati rilevati prima del mascheramento (dati sintetici).*
 
-- File supportati: TXT, Markdown, DOCX, XLSX e PDF con testo estraibile. I PDF mascherati restano PDF impaginati e ricercabili, nell'interfaccia e nella CLI; nella CLI usa `--txt-output` per ottenere invece un TXT.
-- Conserva la copia mascherata esatta generata da Persona. Il ripristino verifica che sia registrata nel vault e usa solo i segnaposto associati a quell'export.
-- I vault esistenti si aprono con la stessa password e vengono aggiornati al primo salvataggio. Si trovano sotto `~/.persona/projects` o `PERSONA_HOME/projects`. Per trasferirli conserva insieme il file `.vault` e il suo `.vault.head`.
+## Come funziona
 
-## Windows portatile
+1. **Maschera.** Carichi il documento, rivedi cosa è stato rilevato e scarichi la copia mascherata.
+2. **Usa l'AI.** Passi la copia mascherata a ChatGPT, Claude o a un agente.
+3. **Ripristina.** Carichi la risposta nello stesso progetto e Persona rimette i valori originali.
 
-Estrai l'intero ZIP e apri `Avvia Persona.cmd`. Si apre il browser predefinito su un indirizzo locale. La portable include il runtime Python e il motore compilato. La cartella `Esempi` contiene una prova sintetica che funziona offline.
+Il rilevamento usa regole deterministiche e la struttura del documento (etichette dei campi, tabelle, intestazioni), non un modello AI. Dopo il mascheramento Persona ricontrolla il risultato e segnala ciò che non può verificare da sola, come immagini, grafici o numeri salvati come celle numeriche in Excel. **Rivedi sempre la copia prima di condividerla.**
 
-Persona chiede la password per ogni operazione sul vault e svuota il campo dopo l'uso. **Blocca e chiudi** revoca la sessione locale. L'app si blocca dopo cinque minuti senza richieste. Se un agente ha accesso al PC, eseguilo con un account o in una sandbox separati e dagli la sola copia mascherata.
+**Formati supportati:** TXT, Markdown, DOCX, XLSX e PDF con testo selezionabile. Ogni formato resta tale: un PDF diventa un PDF impaginato e ricercabile (o, se preferisci, un TXT). Le scansioni non sono supportate. [Dettagli e limiti dell'export PDF](docs/pdf.md).
 
-## Windows installabile
+## Installazione
 
-`Persona-Setup-Windows-x64.exe` installa Persona per l'utente corrente e aggiunge **Invia a → Persona per AI** in Esplora file. Su Windows 11 il menu **Invia a** è sotto **Mostra altre opzioni**. Seleziona un file, indica un progetto esistente e inserisci la password. Persona salva la copia verificata in `%LOCALAPPDATA%\Persona\AI` e copia il percorso negli appunti. Conserva quella copia per il ripristino. La disinstallazione rimuove il collegamento.
+### Windows
 
-Per compilare il setup su Windows usa Inno Setup 6.3 o successivo e la stessa wheel approvata della portable.
+Scarica `Persona-Windows-x64.zip` dalle [release](https://github.com/ragePolpette/Persona/releases/latest), estrai tutto il contenuto e apri `Avvia Persona.cmd`. Si apre il browser su un indirizzo locale. Python e tutte le dipendenze sono inclusi, e funziona anche offline.
 
-```powershell
-python scripts/build_installer.py --iscc "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" --core-wheel path/to/persona_anon_core-0.1.0-cp313-cp313-win_amd64.whl
-```
+Nella cartella `Esempi` c'è un documento sintetico per fare un giro completo di prova.
 
-## Ubuntu
+### Linux (Ubuntu 24.04)
 
-Il workflow **Linux wheel** compila e verifica la wheel di Persona su Ubuntu 24.04 x86-64 con Python 3.12. Scarica la wheel dall'artefatto `Persona-Linux-x64` nelle Actions di questo repository. Procurati la wheel compilata di Anon Core per la stessa piattaforma tramite gli artifact del repository privato.
+Scarica `Persona-Linux-x64.zip` dalle [release](https://github.com/ragePolpette/Persona/releases/latest). Contiene le wheel di Persona e del motore; servono Python 3.12, `venv` e `pip`.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install --no-index --no-deps ./persona_anon_core-0.1.0-cp312-cp312-linux_x86_64.whl
-python -m pip install ./persona-0.2.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./persona_anon_core-*.whl
+python -m pip install ./persona-*.whl
 python -m persona.desktop
 ```
 
-Per eseguire il servizio demo, usa i file della directory `demo` del repository e segui le [istruzioni di avvio](demo/README.md).
+## Uso da riga di comando
 
-## Esecuzione dal sorgente
-
-Installa la wheel approvata per il Python e il sistema in uso, poi installa Persona in un ambiente virtuale. Il supporto PDF è incluso nelle dipendenze standard.
+La CLI è inclusa in entrambe le versioni (`persona.cmd` nella cartella della portable Windows).
 
 ```sh
-python -m pip install --no-index --no-deps path/to/compiled-core.whl
-python -m pip install .
-python -m persona.desktop
+persona init -p clienti                                   # crea un progetto con vault cifrato
+persona anonymize contratto.docx -p clienti               # maschera, ricontrolla e scrive la copia
+persona anonymize contratto.docx -p clienti --review      # conferma ogni rilevamento
+persona restore risposta.docx --sent copia-mascherata.docx -p clienti
+persona --help                                            # tutti i comandi
 ```
 
-Per usare la CLI avvia `persona --help` o `persona.cmd --help` dalla portable.
+Altri comandi utili: `glossary add` per mascherare sempre un nome specifico (es. un cliente), `allow add` per lasciare sempre visibile un valore, `verify` per controllare un file prima di condividerlo, `share` per preparare una copia in una cartella visibile a un agente.
 
-Per ripristinare una risposta modificata usa `persona restore risposta.txt --sent copia-mascherata.txt -p progetto`. Indica la copia originale registrata da Persona. Gli export precedenti a questa versione vanno rigenerati dal documento originale per registrare il riferimento. Per i file di testo, il risultato ripristinato è un TXT. Per Office o PDF usa una copia passiva della risposta, priva di formule, campi attivi o riferimenti esterni.
+## Sicurezza e vault
 
-La CLI chiede la password nel terminale. Le nuove passphrase e quelle impostate con `persona rekey` richiedono almeno 15 caratteri. Usa `persona recover percorso/progetto.vault.bak -p recuperato` per recuperare un backup in un nuovo progetto.
-Per ricostruire la portable x64 da Linux, macOS o Windows, usa la wheel approvata di Anon Core per CPython 3.13 Windows x64. Il comando produce `dist/Persona-Windows-x64.zip`.
+- **Conserva la copia mascherata.** Il ripristino accetta solo copie registrate nel vault e usa solo i segnaposto di quell'export.
+- **Passphrase di almeno 15 caratteri.** Viene chiesta a ogni operazione sul vault e non viene conservata. L'interfaccia si blocca dopo cinque minuti di inattività; **Blocca e chiudi** termina la sessione.
+- **Dove sono i vault:** `~/.persona/projects` (o `PERSONA_HOME/projects`). Per spostarli copia insieme il file `.vault` e il suo `.vault.head`. Un backup si recupera con `persona recover progetto.vault.bak -p recuperato`.
+- **Agenti con accesso al PC:** eseguili con un account o in una sandbox separati e dagli solo la copia mascherata.
+- Per il ripristino di file Office o PDF usa una copia "passiva" della risposta: Persona blocca documenti con formule, campi attivi o collegamenti esterni.
 
-```sh
-python scripts/build_portable.py --core-wheel path/to/persona_anon_core-0.1.0-cp313-cp313-win_amd64.whl
-```
-
-Il mockup dell'interfaccia si può generare con `python scripts/build_mockup.py` usando il solo codice di questo repository.
-
-### Esportazione PDF
-
-Mascherando un PDF, **PDF impaginato** è il formato di uscita predefinito, nell'interfaccia locale e nella CLI. Puoi scegliere TXT dal menu dell'interfaccia o con `--txt-output` nella CLI (`--stdout` e `--force` producono anch'essi testo).
-
-```sh
-persona anonymize documento.pdf -p progetto
-persona anonymize documento.pdf -p progetto --txt-output
-```
-
-Il motore mantiene le dimensioni e l'aspetto delle pagine compatibili. Rimuove i caratteri selezionati, disegna i segnaposto al loro posto e crea un nuovo PDF con pagine raster a 200 dpi e testo selezionabile. Link, metadati e allegati del sorgente vengono scartati. I segnaposto restano utilizzabili tramite il vault locale.
-
-Per ripristinare un PDF, carica il PDF mascherato o la risposta in PDF nello stesso progetto. Persona sostituisce i segnaposto nel documento caricato e restituisce un PDF. Nel caso di un export raster di Persona ridisegna le righe interessate. Il ripristino richiede testo selezionabile.
-
-L'esportazione è pensata per PDF nativi con testo orizzontale, anche con tabelle semplici. Rimuove le piccole immagini separate dal testo, come i loghi. Blocca l'output per scansioni, immagini grandi o sovrapposte al testo, moduli, firme, annotazioni e sostituzioni che superano lo spazio disponibile. In questi casi puoi scegliere TXT, dove il testo è estraibile.
-
-La portable Windows include già tutto il necessario per il PDF: nessuna attivazione e nessun download. L'elaborazione dei documenti avviene offline.
-
-Durante il mascheramento, Persona verifica il contenuto che può leggere e segnala gli elementi che richiedono un controllo manuale, come immagini, grafici e numeri salvati come celle numeriche in Excel. Rivedi il risultato prima di condividerlo.
+Approfondimenti: [vault e architettura](docs/design.md) · [avvio e confini HTTP](docs/local-and-http.md) · [segnalazioni di sicurezza](SECURITY.md).
 
 ## Benchmark
 
-Qualità del rilevamento su due corpora sintetici annotati (66 occorrenze sensibili in 18 documenti TXT, Markdown, DOCX, XLSX e PDF), misurata su Linux x86-64:
+Su due corpora sintetici annotati (18 documenti TXT, Markdown, DOCX, XLSX e PDF, 66 dati sensibili di 10 categorie) Persona rileva e maschera tutte le occorrenze, senza falsi positivi, preserva tutte le 104 etichette dei campi e ripristina correttamente tutti i documenti.
 
-| Categoria | Rilevati esattamente | Precisione | Recall | F1 |
-| --- | ---: | ---: | ---: | ---: |
-| **Totale** | **66/66** | **100,0%** | **100,0%** | **100,0%** |
-| ALTRO | 1/1 | 100,0% | 100,0% | 100,0% |
-| AZIENDA | 9/9 | 100,0% | 100,0% | 100,0% |
-| CF | 1/1 | 100,0% | 100,0% | 100,0% |
-| EMAIL | 17/17 | 100,0% | 100,0% | 100,0% |
-| IBAN | 3/3 | 100,0% | 100,0% | 100,0% |
-| INDIRIZZO | 5/5 | 100,0% | 100,0% | 100,0% |
-| PERSONA | 17/17 | 100,0% | 100,0% | 100,0% |
-| PIVA | 3/3 | 100,0% | 100,0% | 100,0% |
-| TELEFONO | 9/9 | 100,0% | 100,0% | 100,0% |
-| URL | 1/1 | 100,0% | 100,0% | 100,0% |
+Sono corpora sintetici costruiti per questo progetto: il risultato non è una garanzia su documenti arbitrari.
 
-Tutti i valori attesi sono stati mascherati integralmente, tutte le 104 etichette dei campi sono state preservate e tutti i 18 documenti sono stati ripristinati come atteso. I punteggi descrivono questi corpora sintetici dichiarati, non una garanzia su documenti arbitrari.
+[Report di qualità](benchmarks/results/context-aware-masking.md) · [Velocità](benchmarks/results/linux-x86_64.md) · [Come eseguirlo](benchmarks/README.md)
 
-[Come eseguirlo dalla portable o dal sorgente](benchmarks/README.md) · [Risultati di velocità](benchmarks/results/linux-x86_64.md) · [Report di qualità completo](benchmarks/results/context-aware-masking.md) · [Dati grezzi](benchmarks/results/context-aware-masking.json)
+## Sviluppo
+
+Il motore di rilevamento (Anon Core) è distribuito solo in forma compilata e il suo sorgente è in un repository separato: per eseguire Persona dal sorgente serve la sua wheel per la tua piattaforma.
+
+```sh
+python -m pip install --no-index --no-deps path/to/persona_anon_core-*.whl
+python -m pip install -e ".[dev]"
+python -m persona.desktop
+```
+
+Build della portable, del setup Windows (con la voce **Invia a → Persona per AI** in Esplora file) e del mockup: [docs/build.md](docs/build.md). Demo web: [demo/README.md](demo/README.md). Contributi: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licenza
 
-Il codice in questo repository, incluso il modulo PDF e gli script del benchmark, è distribuito con [licenza MIT](LICENSE). Il sorgente di Anon Core risiede in un repository separato. La portable distribuisce il motore compilato. Per l'export PDF, la dipendenza [PyMuPDF ha licenza AGPL o commerciale](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright); la portable la include.
-
-[Note sul vault e l'architettura](docs/design.md) · [Avvio e confini HTTP](docs/local-and-http.md) · [Segnalazioni di sicurezza](SECURITY.md)
+Il codice di questo repository è distribuito con [licenza MIT](LICENSE). Il motore Anon Core è distribuito in forma compilata. L'export PDF usa [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright), disponibile con licenza AGPL o commerciale, incluso nelle versioni scaricabili.
