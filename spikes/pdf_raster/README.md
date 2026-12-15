@@ -4,6 +4,13 @@ Obiettivo: dimostrare che il giro PDF di Persona (maschera → ripristina) può
 fare a meno di PyMuPDF (AGPL) usando solo componenti permissivi, come da
 opzione A dell'analisi licenze del 15 dicembre 2026.
 
+> **Per eseguire la migrazione completa leggi
+> [MIGRATION.md](MIGRATION.md)**: perché, stato dello spike, mappa del
+> codice, piano passo-passo con criteri di accettazione, controlli di
+> sicurezza da replicare, decisione aperta sul ripristino vettoriale,
+> packaging/notice, matrice di test, definizione di done e mitigazione
+> interim del download. Questo README resta il resoconto dello spike.
+
 ## Stack
 
 | Ruolo | Libreria | Licenza |
