@@ -39,4 +39,4 @@ Il ripristino richiede testo selezionabile. Il documento ripristinato non conser
 
 Il supporto PDF è incluso nelle dipendenze standard e nelle versioni scaricabili, senza attivazione né download. L'elaborazione è offline. Tutti i componenti hanno licenze permissive: pdfminer.six (MIT), PDFium tramite pypdfium2 (BSD-3-Clause / Apache-2.0), Pillow (MIT-CMU) e ReportLab (BSD). Le versioni scaricabili includono `THIRD_PARTY_NOTICES.txt` con i testi completi di tutte le licenze, comprese quelle delle librerie native incluse nelle wheel.
 
-Fino alla versione 0.2.x l'export PDF usava PyMuPDF, disponibile solo con licenza AGPL o commerciale: non era compatibile con la distribuzione di Anon Core in forma chiusa, quindi è stato sostituito.
+Fino alla versione 0.2.x l'export PDF usava PyMuPDF, disponibile solo con licenza AGPL o commerciale: l'AGPL avrebbe richiesto di pubblicare anche il sorgente di Anon Core, quindi è stato sostituito.

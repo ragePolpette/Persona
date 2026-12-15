@@ -86,4 +86,4 @@ Build della portable, del setup Windows (con la voce **Invia a → Persona per A
 
 ## Licenza
 
-Il codice di questo repository è distribuito con [licenza MIT](LICENSE). Il motore Anon Core è proprietario e distribuito in forma compilata. Tutte le altre dipendenze, incluse quelle per il PDF (pdfminer.six, PDFium tramite pypdfium2, Pillow, ReportLab), hanno licenze permissive: le versioni scaricabili contengono il file `THIRD_PARTY_NOTICES.txt` con i testi completi.
+Il codice di questo repository è distribuito con [licenza MIT](LICENSE). Anche il motore Anon Core è MIT: viene distribuito in forma compilata e il suo sorgente non è pubblico. Tutte le altre dipendenze, incluse quelle per il PDF (pdfminer.six, PDFium tramite pypdfium2, Pillow, ReportLab), hanno licenze permissive: le versioni scaricabili contengono il file `THIRD_PARTY_NOTICES.txt` con i testi completi.

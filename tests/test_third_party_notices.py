@@ -19,15 +19,15 @@ def _dist(site: Path, name: str, version: str, *, license_text: str | None = "MI
         (info / "licenses" / "LICENSE").write_text(license_text, encoding="utf-8")
 
 
-def test_notices_carry_every_installed_licence_but_not_the_own_engine(tmp_path: Path) -> None:
+def test_notices_carry_every_installed_licence(tmp_path: Path) -> None:
     _dist(tmp_path, "pypdfium2", "5.15.2", license_text="PDFium BSD-3-Clause")
-    _dist(tmp_path, "persona_anon_core", "0.1.0", license_text="Proprietary")
+    _dist(tmp_path, "persona_anon_core", "0.1.0", license_text="MIT License, Gianmarco Bastianelli")
     runtime = tmp_path / "LICENSE.txt"
     runtime.write_text("PSF LICENSE AGREEMENT", encoding="utf-8")
     text = notices(tmp_path, runtime)
     assert "pypdfium2 5.15.2 - MIT" in text and "PDFium BSD-3-Clause" in text
     assert "PSF LICENSE AGREEMENT" in text
-    assert "Proprietary" not in text
+    assert "persona_anon_core 0.1.0 - MIT" in text
 
 
 @pytest.mark.parametrize("name", ["PyMuPDF", "pymupdf", "fitz"])

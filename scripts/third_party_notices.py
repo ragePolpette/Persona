@@ -16,8 +16,6 @@ import argparse
 from email.parser import HeaderParser
 from pathlib import Path
 
-# Persona's own engine is covered by its own terms, not by a third-party notice.
-OWN_DISTRIBUTIONS = frozenset({"persona-anon-core"})
 FORBIDDEN = frozenset({"pymupdf", "pymupdfb", "pymupdf-layout", "pymupdf4llm", "fitz"})
 LICENSE_NAMES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "AUTHORS")
 RULE = "=" * 78
@@ -58,8 +56,8 @@ def notices(site_packages: Path, runtime_license: Path | None = None) -> str:
         "Persona - third-party notices",
         "",
         "Persona is distributed under the MIT licence (LICENSE.txt). Its detection engine, Anon Core,",
-        "is proprietary and distributed in compiled form. This file lists every other component",
-        "included in this package, with the full text of the licences it is distributed under.",
+        "is also MIT and is included in compiled form. This file lists every component installed in",
+        "this package, with the full text of the licences it is distributed under.",
         "",
     ]
     if runtime_license is not None:
@@ -67,8 +65,6 @@ def notices(site_packages: Path, runtime_license: Path | None = None) -> str:
     for dist_info in sorted(site_packages.glob("*.dist-info"), key=lambda path: path.name.lower()):
         metadata = HeaderParser().parsestr((dist_info / "METADATA").read_text(encoding="utf-8", errors="replace"))
         name, version = metadata["Name"], metadata["Version"]
-        if _normalize(name) in OWN_DISTRIBUTIONS:
-            continue
         files = _license_files(dist_info)
         if not files:
             raise SystemExit(f"{name} {version} ships no licence file: add its notice before distributing it.")
