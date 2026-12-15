@@ -12,6 +12,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from third_party_notices import check_forbidden, notices
+
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_VERSION = "3.13.14"
 RUNTIME_NAME = f"python-{PYTHON_VERSION}-embed-amd64.zip"
@@ -89,6 +91,7 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
         subprocess.run(dependencies, check=True, cwd=ROOT)
         # Install the exact approved wheel. The core is never resolved by name from an index.
         subprocess.run([*pip, "--no-index", str(core_wheel)], check=True, cwd=ROOT)
+        check_forbidden(app / "site-packages")
         # pip generates wrappers for the build host. The portable CLI uses the bundled Python.
         shutil.rmtree(app / "site-packages" / "bin", ignore_errors=True)
         shutil.rmtree(app / "site-packages" / "Scripts", ignore_errors=True)
@@ -98,6 +101,10 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
         shutil.copyfile(ROOT / "LICENSE", staging / "LICENSE.txt")
+        # Generated from what was actually installed; also refuses PyMuPDF/MuPDF in the payload.
+        (staging / "THIRD_PARTY_NOTICES.txt").write_text(
+            notices(app / "site-packages", runtime / "LICENSE.txt"), encoding="utf-8", newline="\r\n"
+        )
         (staging / "Avvia Persona.cmd").write_bytes(
             b'@echo off\r\nsetlocal\r\nstart "" "%~dp0runtime\\pythonw.exe" -B "%~dp0app\\launch.pyw"\r\n'
         )
@@ -112,6 +119,11 @@ def build(destination: Path, cache: Path, *, core_wheel: Path, wheelhouse: Path 
                     member = ZipInfo(path.relative_to(staging.parent).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
                     archive.writestr(member, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=8)
         with ZipFile(output) as archive:
+            names = archive.namelist()
+            if "Persona/THIRD_PARTY_NOTICES.txt" not in names or any(
+                part.lower() in {"fitz", "pymupdf"} for name in names for part in name.split("/")
+            ):
+                raise SystemExit("The ZIP must carry THIRD_PARTY_NOTICES.txt and no PyMuPDF/MuPDF files.")
             bad = archive.testzip()
             if bad is not None:
                 raise SystemExit(f"Corrupt ZIP member: {bad}")
