@@ -46,6 +46,12 @@ def build(
             f'<a class="secondary demo-link" href="{html.escape(url, quote=True)}" rel="noopener">{label}</a>'
             for label, url in downloads
         )
+        # The end of the flow is where a convinced visitor needs the next step.
+        result_cta = (
+            '<h2 class="demo-section">Vuoi usarlo sui tuoi documenti?</h2>'
+            "<p>Persona gira sul tuo computer: i documenti non passano da nessun server.</p>"
+            f'<div class="demo-actions">{actions}</div>'
+        )
     else:
         # Without a published download the section must not promise one: it points to the source code.
         privacy_text = WHY_NO_UPLOAD + " Codice e istruzioni sono su GitHub."
@@ -56,6 +62,7 @@ def build(
             "con i tuoi documenti."
         )
         actions = f'<a class="secondary demo-link" href="{PERSONA_REPO}">Vai al repository su GitHub</a>'
+        result_cta = ""
     out.mkdir(parents=True, exist_ok=True)
     index = (SITE / "index.html").read_text(encoding="utf-8")
     index = index.replace("@API_ORIGIN@", html.escape(origin, quote=True))
@@ -64,6 +71,7 @@ def build(
     index = index.replace("@PROJECT_TITLE@", project_title)
     index = index.replace("@PROJECT_TEXT@", project_text)
     index = index.replace("@PROJECT_ACTIONS@", actions)
+    index = index.replace("@RESULT_CTA@", result_cta)
     (out / "index.html").write_text(index, encoding="utf-8")
     for folder, files in ((APP_ASSETS, ("app.css", "mark.svg")), (SITE, ("demo.css", "demo.js"))):
         for file in files:

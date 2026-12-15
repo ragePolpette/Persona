@@ -134,6 +134,7 @@ def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
     assert 'href="https://github.com/ragePolpette/Persona"' in page
     assert "Vai al repository su GitHub" in page
     assert "Portable Windows" not in page and "Portable Linux" not in page
+    assert "Vuoi usarlo sui tuoi documenti?" not in page and '<div class="cta"></div>' in page
     assert "Prima di dare un documento a un'AI" in page
     assert "Rivedi i dati rilevati" in page
     assert "Gli importi restano visibili per scelta" in page
@@ -149,6 +150,8 @@ def test_pages_build_with_both_portables_and_the_reason_for_no_upload(tmp_path):
     assert f'href="{base}/windows" rel="noopener">Portable Windows</a>' in page
     assert f'href="{base}/linux" rel="noopener">Portable Linux</a>' in page
     assert "Codice sorgente e istruzioni" not in page
+    assert page.count("Vuoi usarlo sui tuoi documenti?") == 1
+    assert page.count('rel="noopener">Portable Windows</a>') == 2 and page.count('rel="noopener">Portable Linux</a>') == 2
     assert page.count("Perché non posso caricare un mio documento?") == 1
     assert page.count("Non puoi caricare un tuo documento") == 2  # the explanation, and the aside
     assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
