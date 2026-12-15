@@ -1,15 +1,17 @@
 """How the public demo is used, from the nginx access log.
 
-    docker logs persona-demo-edge 2>&1 | python3 -m demo.deploy.stats
+    docker logs persona-demo-edge 2>&1 | python3 -m demo.deploy.stats [--from 2026-12-16]
 
 Per day: visitors who loaded the examples, how many of them reached each step (review, mask, restore)
 and how many clicked each download. A visitor is a distinct client address, counted in memory and never
 printed. Answers refused by the rate limit (429) are ignored. Requests from scanners that never reach
-/api/examples are not visitors. Needs the nginx default "combined" log format, which the stock image uses.
+/api/examples are not visitors.
+--from drops the days before it (to leave out your own tests). Needs the nginx default "combined" log format, which the stock image uses.
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from collections import defaultdict
@@ -52,16 +54,22 @@ def report(days) -> str:
         for name in ORDER:
             total[name] |= days[day].get(name, set())
     rows.append(f"{'totale':<11}" + "".join(f"{len(total.get(name, ())):>18}" for name in ORDER))
-    visits = len(total.get("visite", ()))
-    if visits:
+    seen = total.get("visite", set())
+    if seen:
         rows.append("")
-        rows.append("sul totale dei visitatori: " + ", ".join(
-            f"{name} {100 * len(total.get(name, ())) / visits:.0f}%" for name in ORDER[1:]))
+        rows.append("sui visitatori che hanno aperto la pagina: " + ", ".join(
+            f"{name} {100 * len(total.get(name, set()) & seen) / len(seen):.0f}%" for name in ORDER[1:]))
     return "\n".join(rows)
 
 
 def main() -> None:
-    print(report(parse(sys.stdin)))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--from", dest="first_day", metavar="YYYY-MM-DD", help="ignore earlier days")
+    args = parser.parse_args()
+    days = parse(sys.stdin)
+    if args.first_day:
+        days = {day: steps for day, steps in days.items() if day >= args.first_day}
+    print(report(days))
 
 
 if __name__ == "__main__":

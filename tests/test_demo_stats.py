@@ -1,4 +1,4 @@
-from demo.deploy.stats import parse, report
+from demo.deploy.stats import main, parse, report
 
 LOG = """\
 1.1.1.1 - - [15/Dec/2026:15:49:16 +0000] "GET /api/examples HTTP/1.1" 200 169 "-" "Mozilla" "1.1.1.1"
@@ -31,3 +31,19 @@ def test_report_has_a_total_row_and_shares_of_visitors():
     assert rows["totale"] == ["2", "1", "1", "1", "1", "1"]
     assert "analisi 50%" in text and "download Linux 50%" in text
     assert "1.1.1.1" not in text and "2.2.2.2" not in text
+
+
+def test_download_by_someone_not_in_the_log_does_not_push_a_share_over_100():
+    text = report(parse([
+        '9.9.9.9 - - [15/Dec/2026:10:00:00 +0000] "GET /dl/windows HTTP/1.1" 302 5 "-" "x" "-"',
+        '1.1.1.1 - - [15/Dec/2026:10:00:01 +0000] "GET /api/examples HTTP/1.1" 200 5 "-" "x" "-"']))
+    assert "download Windows 0%" in text
+
+
+def test_from_drops_earlier_days(monkeypatch, capsys):
+    import io
+    monkeypatch.setattr("sys.stdin", io.StringIO(LOG))
+    monkeypatch.setattr("sys.argv", ["stats", "--from", "2026-12-16"])
+    main()
+    out = capsys.readouterr().out
+    assert "2026-12-15" not in out and "2026-12-16" in out
