@@ -137,7 +137,8 @@ def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
     assert "Prima di dare un documento a un'AI" in page
     assert "Rivedi i dati rilevati" in page
     assert "Gli importi restano visibili per scelta" in page
-    assert "Questa demo gira su un server con dati fittizi" in page
+    assert "Questa demo gira su un server pubblico e usa solo dati fittizi" in page
+    assert "Codice e istruzioni sono su GitHub." in page
     assert "@" not in page
 
 
