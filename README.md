@@ -28,6 +28,20 @@ Per compilare il setup su Windows usa Inno Setup 6.3 o successivo e la stessa wh
 python scripts/build_installer.py --iscc "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" --core-wheel path/to/persona_anon_core-0.1.0-cp313-cp313-win_amd64.whl
 ```
 
+## Ubuntu
+
+Il workflow **Linux wheel** compila e verifica la wheel di Persona su Ubuntu 24.04 x86-64 con Python 3.12. Scarica la wheel dall'artefatto `Persona-Linux-x64` nelle Actions di questo repository. Procurati la wheel compilata di Anon Core per la stessa piattaforma tramite gli artifact del repository privato.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --no-index --no-deps ./persona_anon_core-0.1.0-cp312-cp312-linux_x86_64.whl
+python -m pip install ./persona-0.2.0-py3-none-any.whl
+python -m persona.desktop
+```
+
+Per eseguire il servizio demo, usa i file della directory `demo` del repository e segui le [istruzioni di avvio](demo/README.md).
+
 ## Esecuzione dal sorgente
 
 Installa la wheel approvata per il Python e il sistema in uso, poi installa Persona in un ambiente virtuale. Il supporto PDF è incluso nelle dipendenze standard.

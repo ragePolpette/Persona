@@ -1,0 +1,61 @@
+name: Linux wheel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Build and verify the Persona wheel
+        run: |
+          python -m pip wheel --no-deps . --wheel-dir dist
+          wheel=(dist/persona-*-py3-none-any.whl)
+          test "${#wheel[@]}" -eq 1
+          test -f "${wheel[0]}"
+          python - "${wheel[0]}" <<'PY'
+          import sys
+          from zipfile import ZipFile
+
+          expected = {"persona/cli.py", "persona/web/index.html", "persona_pdf/__init__.py"}
+          with ZipFile(sys.argv[1]) as archive:
+              names = set(archive.namelist())
+              assert archive.testzip() is None
+              assert expected <= names, expected - names
+              assert not any(name.startswith("anon_core") or name.endswith((".whl", ".so", ".pyd")) for name in names)
+          PY
+          python -m pip install --only-binary=:all: "${wheel[0]}" 'pytest>=8.3,<9'
+          python -m pip check
+          sha256sum "${wheel[0]}"
+
+      - name: Test PDF functionality from the installed wheel
+        run: |
+          check_dir="$(mktemp -d "$RUNNER_TEMP/persona-wheel.XXXXXX")"
+          cp tests/test_pdf_export.py "$check_dir/"
+          cd "$check_dir"
+          python -m pytest -q test_pdf_export.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Persona-Linux-x64
+          path: dist/persona-*-py3-none-any.whl
+          if-no-files-found: error
