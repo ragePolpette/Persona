@@ -4,11 +4,13 @@ import json
 from pathlib import Path
 
 import pytest
+from pdfminer.high_level import extract_text
 from typer.testing import CliRunner
 
 from persona import cli
 from persona.restore import placeholders_in
 from persona.vault import Vault
+from tests.pdf_fixtures import build, text
 
 runner = CliRunner()
 
@@ -141,12 +143,8 @@ def test_share_does_not_publish_or_copy_an_export_with_leaks(tmp_path, monkeypat
 
 
 def test_share_defaults_to_a_searchable_pdf(tmp_path) -> None:
-    pymupdf = pytest.importorskip("pymupdf")
     source = tmp_path / "riservato.pdf"
-    with pymupdf.open() as pdf:
-        page = pdf.new_page()
-        page.insert_text((40, 60), "Contatto: mario.rossi@example.test")
-        pdf.save(source)
+    source.write_bytes(build((595, 842, lambda pdf, height: text(pdf, height, 40, 60, "Contatto: mario.rossi@example.test", size=11))))
     assert run("init", "-p", "lavoro").exit_code == 0
 
     result = run("share", str(source), "-p", "lavoro", "--out-dir", str(tmp_path / "AI"))
@@ -154,8 +152,7 @@ def test_share_defaults_to_a_searchable_pdf(tmp_path) -> None:
     assert result.exit_code == 0, result.output
     export = Path(result.output.strip())
     assert export.suffix == ".pdf"
-    with pymupdf.open(export) as pdf:
-        assert pdf[0].get_text().strip() == "Contatto: [EMAIL_1]"
+    assert extract_text(export).strip() == "Contatto: [EMAIL_1]"
 
 
 def test_glossary_via_cli(tmp_path: Path) -> None:

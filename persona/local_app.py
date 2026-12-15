@@ -92,7 +92,7 @@ class LocalPersona:
         self._review_key = secrets.token_bytes(32)
 
     def projects(self) -> dict:
-        pdf_output = find_spec("pymupdf") is not None
+        pdf_output = all(find_spec(name) is not None for name in ("pypdfium2", "PIL", "reportlab"))
         return {
             "projects": sorted(
                 (path.stem for path in self.folder.glob("*.vault") if path.is_file() and not path.is_symlink()),
@@ -101,7 +101,7 @@ class LocalPersona:
             "location": str(self.folder),
             "formats": [suffix[1:].upper() for suffix in SUPPORTED_SUFFIXES],
             "pdfOutput": pdf_output,
-            "pdfSetup": "" if pdf_output else "Il PDF impaginato richiede PyMuPDF: reinstalla Persona con le dipendenze standard e riaprila.",
+            "pdfSetup": "" if pdf_output else "Il PDF impaginato richiede pypdfium2, Pillow e ReportLab: reinstalla Persona con le dipendenze standard e riaprila.",
         }
 
     def _project(self, payload: dict, *, create: bool = False) -> tuple[Path, str]:

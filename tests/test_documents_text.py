@@ -70,7 +70,6 @@ def test_broken_pdf_is_a_clean_error(tmp_path: Path) -> None:
 
 
 def test_pdf_through_the_cli_gives_a_pdf_by_default(tmp_path: Path, cli_env: Path) -> None:
-    pytest.importorskip("pymupdf")
     pdf = make_pdf(tmp_path / "cv.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
     runner = CliRunner()
     assert runner.invoke(cli.app, ["init", "-p", "t"]).exit_code == 0
@@ -92,7 +91,6 @@ def test_pdf_through_the_cli_can_give_a_txt(tmp_path: Path, cli_env: Path) -> No
 
 
 def test_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(tmp_path: Path, cli_env: Path) -> None:
-    pytest.importorskip("pymupdf")
     path = make_pdf(tmp_path / "cv.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
     out = tmp_path / "export.pdf"
     runner = CliRunner()
@@ -117,7 +115,6 @@ def test_pdf_export_saves_a_searchable_pdf_and_restorable_mapping(tmp_path: Path
 
 
 def test_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp_path: Path, cli_env: Path) -> None:
-    pytest.importorskip("pymupdf")
     path = make_pdf(tmp_path / "source.pdf", ["Dott. Mario Rossi", "mario.rossi@example.test"])
     original = path.read_bytes()
     runner = CliRunner()
@@ -137,7 +134,6 @@ def test_pdf_export_refuses_an_unverifiable_pdf_without_writing(tmp_path: Path, 
 
 
 def test_pdf_export_masks_labeled_invoice_fields_and_a_wrapped_site_address(tmp_path: Path, cli_env: Path) -> None:
-    pytest.importorskip("pymupdf")
     masked_fields = [
         "aurora srl", "VIA DEI CORALLI 5", "00136 ROMA (RM)", "111222333444555",
         "912340599876", "zzsintetico123456", "Monte Verde via A.", "Verdi 240/C", "DUMMY11",
