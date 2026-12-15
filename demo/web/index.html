@@ -26,6 +26,10 @@
       <select id="example" disabled><option>Caricamento degli esempi…</option></select>
     </div>
     <p><strong>1.</strong> Rivedi i dati rilevati &nbsp;·&nbsp; <strong>2.</strong> Maschera il documento &nbsp;·&nbsp; <strong>3.</strong> Ripristina la risposta dell'AI</p>
+    <details class="why">
+      <summary>Perché non posso caricare un mio documento?</summary>
+      <p>@WHY_NO_UPLOAD@</p>
+    </details>
     <nav class="tabs" aria-label="Operazione">
       <button type="button" class="tab" id="mask-tab" aria-pressed="true" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c5-3 8-6 8-11V5l-8-3-8 3v6c0 5 3 8 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -85,7 +89,7 @@
         <section class="project" aria-labelledby="project-title">
           <div class="section-title"><h2 id="project-title">@PROJECT_TITLE@</h2></div>
           <p>@PROJECT_TEXT@</p>
-          <a class="secondary demo-link" href="@PROJECT_URL@">@PROJECT_LABEL@</a>
+          <div class="demo-actions">@PROJECT_ACTIONS@</div>
         </section>
       </aside>
     </div>

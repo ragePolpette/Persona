@@ -15,41 +15,55 @@ SITE = Path(__file__).with_name("web")
 APP_ASSETS = ROOT / "persona" / "web"
 PERSONA_REPO = "https://github.com/ragePolpette/Persona"
 
+WHY_NO_UPLOAD = (
+    "Questa demo gira su un server pubblico e usa solo dati fittizi. Non puoi caricare un tuo documento "
+    "perché un server che non controlli è proprio il posto in cui i dati sensibili non devono finire: "
+    "Persona esiste per evitarlo. Il vero Persona elabora i documenti in locale, sul tuo computer."
+)
 
-def build(api_origin: str, out: Path, windows_url: str | None = None) -> None:
+
+def https_url(value: str, label: str) -> str:
+    parsed = urlsplit(value)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError(f"The {label} download link must use HTTPS.")
+    return value
+
+
+def build(
+    api_origin: str, out: Path, windows_url: str | None = None, linux_url: str | None = None
+) -> None:
     origin = validate_origin(api_origin)
-    # Without a published Windows download the section must not promise one:
-    # it points to the source code and instructions on GitHub instead.
-    privacy_text = (
-        "Questa demo gira su un server con dati fittizi. Persona vero elabora "
-        "i documenti in locale, sul tuo PC: codice e istruzioni sono su GitHub."
-    )
-    project_title = "Codice sorgente e istruzioni"
-    project_text = (
-        "La versione Windows non è ancora scaricabile da qui: su GitHub trovi "
-        "il codice sorgente di Persona e le istruzioni per usarlo in locale "
-        "con i tuoi documenti."
-    )
-    project_label = "Vai al repository su GitHub"
+    downloads = []
     if windows_url:
-        parsed = urlsplit(windows_url)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
-            raise ValueError("The Windows download link must use HTTPS.")
-        privacy_text = (
-            "Questa demo gira su un server con dati fittizi. Persona vero elabora "
-            "i documenti in locale, sul tuo PC, con la versione Windows."
+        downloads.append(("Portable Windows", https_url(windows_url, "Windows")))
+    if linux_url:
+        downloads.append(("Portable Linux", https_url(linux_url, "Linux")))
+    if downloads:
+        privacy_text = WHY_NO_UPLOAD
+        project_title = "Scarica Persona e usala sul tuo computer"
+        project_text = "I tuoi documenti restano sul tuo computer: non passano da nessun server."
+        actions = "".join(
+            f'<a class="secondary demo-link" href="{html.escape(url, quote=True)}" rel="noopener">{label}</a>'
+            for label, url in downloads
         )
-        project_title = "Persona per Windows"
-        project_text = "Usa Persona in locale con i tuoi documenti."
-        project_label = "Scarica Persona per Windows"
+    else:
+        # Without a published download the section must not promise one: it points to the source code.
+        privacy_text = WHY_NO_UPLOAD + " Codice e istruzioni sono su GitHub."
+        project_title = "Codice sorgente e istruzioni"
+        project_text = (
+            "Le versioni da scaricare non sono ancora disponibili da qui: su GitHub trovi "
+            "il codice sorgente di Persona e le istruzioni per usarlo in locale "
+            "con i tuoi documenti."
+        )
+        actions = f'<a class="secondary demo-link" href="{PERSONA_REPO}">Vai al repository su GitHub</a>'
     out.mkdir(parents=True, exist_ok=True)
     index = (SITE / "index.html").read_text(encoding="utf-8")
     index = index.replace("@API_ORIGIN@", html.escape(origin, quote=True))
-    index = index.replace("@PRIVACY_TEXT@", privacy_text)
+    index = index.replace("@WHY_NO_UPLOAD@", html.escape(WHY_NO_UPLOAD))
+    index = index.replace("@PRIVACY_TEXT@", html.escape(privacy_text))
     index = index.replace("@PROJECT_TITLE@", project_title)
     index = index.replace("@PROJECT_TEXT@", project_text)
-    index = index.replace("@PROJECT_LABEL@", project_label)
-    index = index.replace("@PROJECT_URL@", html.escape(windows_url or PERSONA_REPO, quote=True))
+    index = index.replace("@PROJECT_ACTIONS@", actions)
     (out / "index.html").write_text(index, encoding="utf-8")
     for folder, files in ((APP_ASSETS, ("app.css", "mark.svg")), (SITE, ("demo.css", "demo.js"))):
         for file in files:
@@ -59,11 +73,12 @@ def build(api_origin: str, out: Path, windows_url: str | None = None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-origin", required=True, help="Origin of the public demo API.")
-    parser.add_argument("--windows-url", help="Optional HTTPS URL of the published Windows download.")
+    parser.add_argument("--windows-url", help="Optional HTTPS URL of the Windows portable download.")
+    parser.add_argument("--linux-url", help="Optional HTTPS URL of the Linux portable download.")
     parser.add_argument("--out", type=Path, default=ROOT / "dist" / "web-demo")
     args = parser.parse_args()
     try:
-        build(args.api_origin, args.out, args.windows_url)
+        build(args.api_origin, args.out, args.windows_url, args.linux_url)
     except ValueError as exc:
         parser.error(str(exc))
 

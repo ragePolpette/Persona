@@ -28,6 +28,20 @@ Buongiorno Lucia Serra,
 il preventivo per Officina Cedro S.r.l. è pronto. Per organizzare la consegna,
 scrivi a lucia@example.test entro venerdì. L'importo concordato è di 820 euro.
 """
+SCHEDA = """Pratica 2026/114 - Scheda cliente
+
+Referente: Mario Rossi
+Codice fiscale: RSSMRA80A01H501U
+Residenza: Via dei Tigli 14, 10121 Torino
+Telefono: 333 1234567
+Email: mario.rossi@example.test
+
+Azienda: Officina Cedro S.r.l.
+Partita IVA: 12345678903
+IBAN: IT60X0542811101000000123456
+
+Importo del contratto: 2.400 euro, da saldare entro 30 giorni.
+"""
 ROWS = (
     ("Cliente", "Nome", "Email", "Importo"),
     ("Officina Cedro S.r.l.", "Lucia Serra", "lucia@example.test", 820),
@@ -35,6 +49,7 @@ ROWS = (
 )
 EXAMPLES = {
     "email": {"title": "Email con un preventivo", "format": "TXT"},
+    "scheda": {"title": "Scheda cliente con codici e IBAN", "format": "TXT"},
     "excel": {"title": "Foglio Excel con clienti", "format": "XLSX"},
 }
 
@@ -61,6 +76,7 @@ def samples() -> dict[str, Sample]:
     book.save(buffer)
     return {
         "email": Sample("preventivo.txt", EMAIL.encode("utf-8")),
+        "scheda": Sample("scheda.txt", SCHEDA.encode("utf-8")),
         "excel": Sample("contatti.xlsx", buffer.getvalue()),
     }
 

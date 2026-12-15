@@ -8,7 +8,11 @@ on:
         required: true
         type: string
       windows_url:
-        description: Optional public HTTPS link for the Windows download
+        description: Optional public HTTPS link for the Windows portable download
+        required: false
+        type: string
+      linux_url:
+        description: Optional public HTTPS link for the Linux portable download
         required: false
         type: string
 
@@ -38,7 +42,8 @@ jobs:
         env:
           DEMO_API_ORIGIN: ${{ inputs.api_origin }}
           PERSONA_WINDOWS_URL: ${{ inputs.windows_url }}
-        run: python -m demo.build --api-origin "$DEMO_API_ORIGIN" --windows-url "$PERSONA_WINDOWS_URL"
+          PERSONA_LINUX_URL: ${{ inputs.linux_url }}
+        run: python -m demo.build --api-origin "$DEMO_API_ORIGIN" --windows-url "$PERSONA_WINDOWS_URL" --linux-url "$PERSONA_LINUX_URL"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/web-demo

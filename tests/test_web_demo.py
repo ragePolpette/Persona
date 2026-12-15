@@ -73,10 +73,28 @@ def test_real_review_mask_and_restore(api, example):
     assert "lucia@example.test" not in restored["answer"]
 
 
+def test_scheda_example_detects_codes_and_leaves_the_amount_visible(api):
+    _, _, review = request(api, "/api/review", payload={"example": "scheda"})
+    found = {(g["kind"], g["text"]) for g in review["groups"]}
+    assert found == {
+        ("AZIENDA", "Officina Cedro S.r.l."), ("CF", "RSSMRA80A01H501U"), ("EMAIL", "mario.rossi@example.test"),
+        ("IBAN", "IT60X0542811101000000123456"), ("INDIRIZZO", "Via dei Tigli 14, 10121 Torino"),
+        ("PERSONA", "Mario Rossi"), ("PIVA", "12345678903"), ("TELEFONO", "333 1234567"),
+    }
+    params = {"example": "scheda", "revision": review["revision"], "exclude": []}
+    _, _, masked = request(api, "/api/mask", payload=params)
+    text = masked["preview"]["text"]
+    assert masked["count"] == 8 and "2.400 euro" in text
+    for _, value in found:
+        assert value not in text
+    status, _, restored = request(create_app(), "/api/restore", payload=params)
+    assert status == 200 and restored["unknown"] == [] and restored["count"] > 0
+
+
 def test_api_accepts_only_fixed_examples_and_review_choices(api):
     status, headers, catalog = request(api, "/api/examples")
     assert status == 200
-    assert {item["id"] for item in catalog["examples"]} == {"email", "excel"}
+    assert [item["id"] for item in catalog["examples"]] == ["email", "scheda", "excel"]
     assert headers["Access-Control-Allow-Origin"] == ORIGIN and headers["Cache-Control"] == "no-store"
     status, headers, _ = request(api, "/api/examples", origin="https://other.example.test")
     assert status == 403 and "Access-Control-Allow-Origin" not in headers
@@ -102,7 +120,7 @@ def test_pages_build_is_static_and_uses_project_relative_assets(tmp_path):
     assert 'src="demo.js"' in page and 'href="app.css"' in page
     assert "connect-src https://api.example.test" in page
     assert 'href="https://example.test/Persona.zip"' in page
-    assert "Scarica Persona per Windows" in page
+    assert "Portable Windows" in page and "Portable Linux" not in page
     assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
     with pytest.raises(ValueError):
         build("http://api.example.test", tmp_path)
@@ -112,12 +130,35 @@ def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
     build("https://api.example.test", tmp_path)
     page = (tmp_path / "index.html").read_text()
     assert "Codice sorgente e istruzioni" in page
-    assert "La versione Windows non è ancora scaricabile da qui" in page
+    assert "Le versioni da scaricare non sono ancora disponibili da qui" in page
     assert 'href="https://github.com/ragePolpette/Persona"' in page
     assert "Vai al repository su GitHub" in page
-    assert "Scarica Persona per Windows" not in page
+    assert "Portable Windows" not in page and "Portable Linux" not in page
     assert "Prima di dare un documento a un'AI" in page
     assert "Rivedi i dati rilevati" in page
     assert "Gli importi restano visibili per scelta" in page
     assert "Questa demo gira su un server con dati fittizi" in page
     assert "@" not in page
+
+
+def test_pages_build_with_both_portables_and_the_reason_for_no_upload(tmp_path):
+    base = "https://demo.example.test/dl"
+    build("https://api.example.test", tmp_path, f"{base}/windows", f"{base}/linux")
+    page = (tmp_path / "index.html").read_text()
+    assert f'href="{base}/windows" rel="noopener">Portable Windows</a>' in page
+    assert f'href="{base}/linux" rel="noopener">Portable Linux</a>' in page
+    assert "Codice sorgente e istruzioni" not in page
+    assert page.count("Perché non posso caricare un mio documento?") == 1
+    assert page.count("Non puoi caricare un tuo documento") == 2  # the explanation, and the aside
+    assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
+    only_linux = tmp_path / "linux"
+    build("https://api.example.test", only_linux, None, f"{base}/linux")
+    page = (only_linux / "index.html").read_text()
+    assert "Portable Linux" in page and "Portable Windows" not in page
+
+
+@pytest.mark.parametrize("windows, linux", [("http://d.example.test/w", None), (None, "ftp://d.example.test/l"),
+                                            ("https://user:pw@d.example.test/w", None), ("https:///w", None)])
+def test_pages_build_rejects_unsafe_download_links(tmp_path, windows, linux):
+    with pytest.raises(ValueError):
+        build("https://api.example.test", tmp_path, windows, linux)
