@@ -59,12 +59,13 @@ def inspect_document(suffix: str, data: bytes, pages: int) -> str:
             xml = ElementTree.fromstring(package.read(part))
             return "\n".join(node.text or "" for node in xml.iterfind(".//{*}t"))
 
-    import pymupdf
+    from pdfminer.high_level import extract_pages, extract_text
+    from pdfminer.layout import LAParams
 
-    with pymupdf.open(stream=data, filetype="pdf") as document:
-        if len(document) != pages:
-            raise ValueError(f"Expected {pages} pages, got {len(document)}.")
-        return "\n".join(page.get_text() for page in document)
+    found = sum(1 for _ in extract_pages(BytesIO(data), laparams=LAParams(all_texts=True)))
+    if found != pages:
+        raise ValueError(f"Expected {pages} pages, got {found}.")
+    return extract_text(BytesIO(data), laparams=LAParams(all_texts=True))
 
 
 def time_call(operation: Callable[[dict], dict], payload: dict) -> tuple[dict, float]:
@@ -168,7 +169,7 @@ def environment() -> dict:
         "persona_git_commit": revision,
         "core_engine_sha256": hashlib.sha256(Path(anon_core.engine.__file__).read_bytes()).hexdigest(),
         "packages": {name: version(name) for name in (
-            "persona-anon-core", "pymupdf", "pdfminer.six", "argon2-cffi", "argon2-cffi-bindings", "cryptography", "lxml",
+            "persona-anon-core", "pypdfium2", "pillow", "reportlab", "pdfminer.six", "argon2-cffi", "argon2-cffi-bindings", "cryptography", "lxml",
         )},
     }
 
@@ -208,7 +209,8 @@ def main() -> None:
         parser.error("--check applies to the quality suite, not to speed alone.")
 
     try:
-        import pymupdf  # noqa: F401 - early dependency check for the packaged app
+        import pypdfium2  # noqa: F401 - early dependency check for the packaged app
+        import reportlab  # noqa: F401
 
         from persona.local_app import LocalPersona
         from persona.vault import DEFAULT_PARAMS

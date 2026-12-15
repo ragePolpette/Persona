@@ -20,8 +20,24 @@ def output_bytes(result: dict, suffix: str) -> bytes:
 
 
 def edit_pdf(data: bytes, note: str) -> bytes:
-    import pymupdf
+    """Add a visible note to the first page, as an AI tool or a PDF editor would."""
+    import ctypes
+    from io import BytesIO
 
-    with pymupdf.open(stream=data, filetype="pdf") as document:
-        document[0].insert_text((48, 420), note, fontsize=11)
-        return document.tobytes(deflate=True)
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as pdfium_c
+
+    document = pdfium.PdfDocument(data)
+    try:
+        page = document[0]
+        text = pdfium_c.FPDFPageObj_NewTextObj(document.raw, b"Helvetica", ctypes.c_float(11))
+        buffer = ctypes.create_string_buffer((note + "\0").encode("utf-16-le"))
+        pdfium_c.FPDFText_SetText(text, ctypes.cast(buffer, ctypes.POINTER(pdfium_c.FPDF_WCHAR)))
+        pdfium_c.FPDFPageObj_Transform(text, 1, 0, 0, 1, 48, page.get_height() - 420)
+        pdfium_c.FPDFPage_InsertObject(page.raw, text)
+        page.gen_content()
+        output = BytesIO()
+        document.save(output)
+        return output.getvalue()
+    finally:
+        document.close()

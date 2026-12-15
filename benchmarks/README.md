@@ -8,7 +8,7 @@
 
 ## Esecuzione su Windows
 
-Servono il clone di Persona e una portable Windows x64 con ripristino PDF→PDF. Estrai la portable e, dalla radice del clone, avvia lo script con il Python incluso nella portable: PyMuPDF è già incluso. Il benchmark funziona offline.
+Servono il clone di Persona e una portable Windows x64 con ripristino PDF→PDF. Estrai la portable e, dalla radice del clone, avvia lo script con il Python incluso nella portable: le dipendenze PDF sono già incluse. Il benchmark funziona offline.
 
 ```powershell
 & 'C:\Percorso\Persona\runtime\python.exe' -B .\benchmarks\run.py --json .\benchmark-windows.json
