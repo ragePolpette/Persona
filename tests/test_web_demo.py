@@ -120,7 +120,7 @@ def test_pages_build_is_static_and_uses_project_relative_assets(tmp_path):
     assert 'src="demo.js"' in page and 'href="app.css"' in page
     assert "connect-src https://api.example.test" in page
     assert 'href="https://example.test/Persona.zip"' in page
-    assert "Portable Windows" in page and "Portable Linux" not in page
+    assert "Portable Windows" in page and "Linux (Ubuntu 24.04)" not in page
     assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
     with pytest.raises(ValueError):
         build("http://api.example.test", tmp_path)
@@ -133,7 +133,7 @@ def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
     assert "Le versioni da scaricare non sono ancora disponibili da qui" in page
     assert 'href="https://github.com/ragePolpette/Persona"' in page
     assert "Vai al repository su GitHub" in page
-    assert "Portable Windows" not in page and "Portable Linux" not in page
+    assert "Portable Windows" not in page and "Linux (Ubuntu 24.04)" not in page
     assert "Vuoi usarlo sui tuoi documenti?" not in page and '<div class="cta"></div>' in page
     assert "Prima di dare un documento a un'AI" in page
     assert "Rivedi i dati rilevati" in page
@@ -148,17 +148,17 @@ def test_pages_build_with_both_portables_and_the_reason_for_no_upload(tmp_path):
     build("https://api.example.test", tmp_path, f"{base}/windows", f"{base}/linux")
     page = (tmp_path / "index.html").read_text()
     assert f'href="{base}/windows" rel="noopener">Portable Windows</a>' in page
-    assert f'href="{base}/linux" rel="noopener">Portable Linux</a>' in page
+    assert f'href="{base}/linux" rel="noopener">Linux (Ubuntu 24.04)</a>' in page
     assert "Codice sorgente e istruzioni" not in page
     assert page.count("Vuoi usarlo sui tuoi documenti?") == 1
-    assert page.count('rel="noopener">Portable Windows</a>') == 2 and page.count('rel="noopener">Portable Linux</a>') == 2
+    assert page.count('rel="noopener">Portable Windows</a>') == 2 and page.count('rel="noopener">Linux (Ubuntu 24.04)</a>') == 2
     assert page.count("Perché non posso caricare un mio documento?") == 1
     assert page.count("Non puoi caricare un tuo documento") == 2  # the explanation, and the aside
     assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
     only_linux = tmp_path / "linux"
     build("https://api.example.test", only_linux, None, f"{base}/linux")
     page = (only_linux / "index.html").read_text()
-    assert "Portable Linux" in page and "Portable Windows" not in page
+    assert "Linux (Ubuntu 24.04)" in page and "Portable Windows" not in page
 
 
 @pytest.mark.parametrize("windows, linux", [("http://d.example.test/w", None), (None, "ftp://d.example.test/l"),

@@ -37,7 +37,7 @@ def build(
     if windows_url:
         downloads.append(("Portable Windows", https_url(windows_url, "Windows")))
     if linux_url:
-        downloads.append(("Portable Linux", https_url(linux_url, "Linux")))
+        downloads.append(("Linux (Ubuntu 24.04)", https_url(linux_url, "Linux")))
     if downloads:
         privacy_text = WHY_NO_UPLOAD
         project_title = "Scarica Persona e usala sul tuo computer"
