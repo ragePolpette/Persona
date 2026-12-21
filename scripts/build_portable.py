@@ -21,8 +21,9 @@ CORE_PACKAGE_FILES = frozenset({"anon_core/__init__.py", "anon_core/detect/__ini
 CORE_EXTENSIONS = frozenset({
     "anon_core/contracts", "anon_core/edits", "anon_core/engine", "anon_core/placeholders",
     "anon_core/restore", "anon_core/textnorm", "anon_core/detect/base", "anon_core/detect/columns",
-    "anon_core/detect/glossary", "anon_core/detect/names", "anon_core/detect/rules",
-    "anon_core/detect/validators", "anon_core/detect/vocabulary",
+    "anon_core/detect/english", "anon_core/detect/glossary", "anon_core/detect/language",
+    "anon_core/detect/names", "anon_core/detect/rules", "anon_core/detect/validators",
+    "anon_core/detect/vocabulary",
 })
 
 

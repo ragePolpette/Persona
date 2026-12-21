@@ -116,7 +116,7 @@ def test_api_accepts_only_fixed_examples_and_review_choices(api):
 def test_pages_build_is_static_and_uses_project_relative_assets(tmp_path):
     build("https://api.example.test", tmp_path, "https://example.test/Persona.zip")
     assert {file.name for file in tmp_path.iterdir()} == {"index.html", "app.css", "mark.svg", "demo.css", "demo.js"}
-    page = (tmp_path / "index.html").read_text()
+    page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert 'src="demo.js"' in page and 'href="app.css"' in page
     assert "connect-src https://api.example.test" in page
     assert 'href="https://example.test/Persona.zip"' in page
@@ -128,7 +128,7 @@ def test_pages_build_is_static_and_uses_project_relative_assets(tmp_path):
 
 def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
     build("https://api.example.test", tmp_path)
-    page = (tmp_path / "index.html").read_text()
+    page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "Codice sorgente e istruzioni" in page
     assert "Le versioni da scaricare non sono ancora disponibili da qui" in page
     assert 'href="https://github.com/ragePolpette/Persona"' in page
@@ -146,7 +146,7 @@ def test_pages_build_without_windows_download_points_to_source_code(tmp_path):
 def test_pages_build_with_both_portables_and_the_reason_for_no_upload(tmp_path):
     base = "https://demo.example.test/dl"
     build("https://api.example.test", tmp_path, f"{base}/windows", f"{base}/linux")
-    page = (tmp_path / "index.html").read_text()
+    page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert f'href="{base}/windows" rel="noopener">Portable Windows</a>' in page
     assert f'href="{base}/linux" rel="noopener">Linux (Ubuntu 24.04)</a>' in page
     assert "Codice sorgente e istruzioni" not in page
@@ -157,7 +157,7 @@ def test_pages_build_with_both_portables_and_the_reason_for_no_upload(tmp_path):
     assert "<textarea" not in page and 'type="file"' not in page and "@" not in page
     only_linux = tmp_path / "linux"
     build("https://api.example.test", only_linux, None, f"{base}/linux")
-    page = (only_linux / "index.html").read_text()
+    page = (only_linux / "index.html").read_text(encoding="utf-8")
     assert "Linux (Ubuntu 24.04)" in page and "Portable Windows" not in page
 
 
